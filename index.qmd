@@ -51,7 +51,7 @@ Part 4) Creating plots for comparisons
 
 ## Methods
 
-Part 0) Loading necessary libraries
+Part 0) Loading necessary libraries!
 
 ```{r}
 #| message: false

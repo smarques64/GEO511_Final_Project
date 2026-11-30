@@ -55,7 +55,11 @@ Part 0) Loading necessary libraries!
 
 ```{r}
 #| message: false
-
+install.packages("tidyverse")
+install.packages("textshaping")
+install.packages("kableExtra")
+install.packages("ragg")
+install.packages("svglite")
 library(tigris)
 library(terra)
 library(tibble)

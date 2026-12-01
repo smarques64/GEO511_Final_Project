@@ -43,11 +43,11 @@ all acreage is counted of a polygon partially in range.
 
 Part 3) Isolating pixels of higher populations within a large population area
 
-Part 4) Creating plots for comparisons
+Part 4) Creating plots for comparison
 
 # Methods
 
-First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269)
+First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269
 
 ```{r}
 #| message: false

@@ -4,7 +4,9 @@ author: Samuel Marques
 subtitle: "Analyzing the distribution of population and access to Upstate NY State Parks and state owned environmental lands"
 date: today
 date-format: long
-format: html
+format:
+  html:
+    df-print: kable 
 ---
 
 # Introduction & Reasoning
@@ -19,47 +21,37 @@ However, what is not known is the exact degree of access different population ce
 
 3: Where does most of upstate NY fall on a distribution of population and number of parks and DEC lands within range? (does the vast majority of the state have lesser access then most rural areas or somewhere in the middle?)
 
-## Method Overview & Data Colleciton
+# Method Overview & Data Colleciton
 
-# Overview on the code goals:
+The data used in this project originates from the following sources
 
-The goal with the following code is to gather information regarding NYS parks and DEC lands within a specified range of each population pixel of a population estimate raster across Upstate New York.
+1)  NASA Earthdata - 30 sec 2020 Population Estimate Raster
 
-Pixels of a certain population will then be isolated from the rest and will further be split by defined counties marking the metropolitan area of each large region (ex: The Syracuse Metropolitan Population used for comparison will contain any pixel higher then a certain population within Onondaga County)
+2)  New York State GIS Clearinghouse - NYS Parks Property and Department of Environmental Conservation (DEC) Lands
 
-From this the information of NYS parks, DEC lands individually and combined across the defined large population areas (Buffalo-Niagara, Rochester, Syracuse, Capitol Region, Poughkeepsie-Northern Metro) will be compared along with an overarching lens on distribution of population and park access of populations within Upstate NY.
+3)  US Census - NY County Subdivision and US States Shapefiles via TIGER
 
-# Sources
-
-The code used in this project pulls from the following sources:
-
-NASA EarthData NYS GIS Clearinghouse U.S. TIGER Shapefiles
-
-# Part Contents
+## Part Contents
 
 The methodology detailing the use of this data will be broken into four distinct parts:
 
 Part 1) Importing and setting up the data.
 
-Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and acreage\*) within the specified range
+Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and acreage) within the specified range
 
-\*all acreage is counted of a polygon partially in range.
+all acreage is counted of a polygon partially in range.
 
 Part 3) Isolating pixels of higher populations within a large population area
 
 Part 4) Creating plots for comparisons
 
-## Methods
+# Methods
 
-Part 0) Loading necessary libraries!
+First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269)
 
 ```{r}
 #| message: false
-install.packages("tidyverse")
-install.packages("textshaping")
-install.packages("kableExtra")
-install.packages("ragg")
-install.packages("svglite")
+#| echo: false 
 library(tigris)
 library(terra)
 library(tibble)
@@ -70,13 +62,7 @@ library(osrm)
 library(httr)
 library(jsonlite)
 library(earthdatalogin)
-```
 
-# Part 1a: Importing data from URL links (including the Population Raster and state lands shape files)
-
-```{r}
-#| message: false
-#| warning: false
 earth_user <- Sys.getenv("EARTH_USER")
 earth_pass <- Sys.getenv("EARTH_PASS")
 stopifnot(nzchar(earth_user), nzchar(earth_pass))
@@ -96,26 +82,12 @@ Pop_RasterWorld <- rast(paste0(
   rast_url,
   "/gpw_v4_population_count_rev11_2020_30_sec.tif"
 ))
-```
-
-Warning(BOLD) To run this code you need to create an EarthData account with a username and password! When done you can either place it your .Renviron file or remove the Sys.getenv/stopifnot functions and replace earth_user and earth_pass with your username and password.
-
-This code will access your username and password, get the URL for the population raster and import the raster from the URL as an object "Pop_Raster World"
-
-```{r}
 data_url <-  "https://services.arcgis.com/1xFZPtKn1wKC6POA/arcgis/rest/services/NY_State_Park_Properties/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson"
 data_url2 <- "https://services6.arcgis.com/DZHaqZm9cxOD4CWM/arcgis/rest/services/NYS_DEC_Lands/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson"
 NYS_parks_data <- GET(data_url)
 NYS_DEC_data <- GET(data_url2)
 stop_for_status(NYS_parks_data)
 stop_for_status(NYS_DEC_data)
-```
-
-This code imports the NYS Parks Property and NYS DEC Property shape files and stores them into objects.
-
-# Part 1b: Importing Tigris shapefile data to use for cropping the population raster.
-
-```{r, warning=F, message+F}
 NYS_Counties <- tigris::county_subdivisions(state = "NY", cb = TRUE)
 United_States <- tigris::states(cb = TRUE)
 NYS_Counties2 <- NYS_Counties |>
@@ -131,11 +103,6 @@ NYS_Counties2 <- NYS_Counties |>
 
 United_States_Keep <- c("NY", "PA", "NJ", "VT", "CT", "MA")
 United_States2 <- United_States |> filter(STUSPS %in% United_States_Keep)
-```
-
-This code gets the NY County Subdivision shapefile and US States shapefile to crop the World Population Raster onto. Upstate NY does not have a definitive boundary but for this project it will exclude populations from NYC, Long Island and direct NYC suburban counties.
-
-```{r}
 Pop_Rasterworld2 <- crop(Pop_RasterWorld, United_States2, mask = TRUE)
 # Checking coordinate systems
   st_crs(Pop_RasterWorld)
@@ -146,74 +113,40 @@ Pop_Rasterworld3 <- project(Pop_Rasterworld2, target_crs, method = "bilinear")
 st_crs(Pop_Rasterworld3)
 # cropping PopRasterworld2 to Upstate NY
 Pop_Rasterworld4 <- crop(Pop_Rasterworld3, NYS_Counties2, mask = TRUE)
-```
 
-Crops the World Population raster to neighboring states of NYS before changing its coordinate system to unite with the property shape files. Done to save time converting the raster without potentially losing pixels if cropped to upstate immediately then converted.
-
-Upon conversion to NAD1983 (EPSG:4629) is then cropped to the upstate boundaries.
-
-```{r}
-plot(Pop_Rasterworld4)
-```
-
-Population Raster.
-
-# Part 1c: Setting up the property shape files
-
-```{r}
 NYS_Parks <- st_read(NYS_parks_data)
 NYS_DEC <- st_read(NYS_DEC_data)
 NYS_Parks2 <- st_transform(NYS_Parks, "EPSG:4269")
 NYS_DEC2 <- st_transform(NYS_DEC, "EPSG:4269")
 ```
 
-Importing and converting to the same CRS as the population raster.
-
 ```{r}
-plot(NYS_Parks2$Facility_Name)
-```
-
-NYS Parks Property
-
-```{r}
-plot(NYS_DEC2$FACILITY)
-```
-
-NYS DEC Owned Lands
-
-# Part 2a: Setting up the specified distance (82.5 miles) to check for property polygons
-
-```{r}
-Pop_cells <- 1:ncell(Pop_Rasterworld4)
-Pop_coords <- xyFromCell(Pop_Rasterworld4, Pop_cells) |> as.data.frame() |> mutate(ID = Pop_cells)
-Pop_coords3 <- st_as_sf(Pop_coords, coords = c("x", "y"), crs = st_crs(target_crs))
-```
-
-Code gets the coordinates of the middle of each raster cell, along with an ID number and saves it as a an sf object.
-
-```{r}
-Pop_coords4 <- vect(Pop_coords3)
-Pop_coords5 <- terra::buffer(Pop_coords4, width = 132770.88)
-Pop_coords6 <- as.data.frame(Pop_coords5)
-```
-
-Applies a buffer, the width determines the range away from each point it will look for parks! (in meters)
-
-The current range is 132770.88 meters or 82.5 miles which is the distance you could drive if you drove in a straight line at 55mph in 90 minutes (1.5 hours). Chosen due to the country speed limit being 55mph and averaging out from potential interstate portions (\~70mph) and country side parts that might be slower.
-
-# 2b Placing NYS parks/DEC lands property information into the population raster.
-
-```{r}
-NYS_Parks3 <- NYS_Parks2 |>
-  mutate("ID" = c(1:291))
-NYS_Parks4 <- vect(NYS_Parks3)
-Relate <- relate(Pop_coords5, NYS_Parks4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
-Relate2 <- as.data.frame(Relate)
-NYS_Parks5 <- NYS_Parks3 |> as.data.frame() |> select(Facility_Name, Total_Acres, ID)
-Relate3 <- full_join(NYS_Parks5, Relate2, by = join_by(ID == id.y), keep = TRUE)
+#| message: false 
+#| fig-cap: "Population raster"
+plot(Pop_Rasterworld4)
 ```
 
 ```{r}
+#| message: false 
+#| fig-cap: "NYS Parks Property."
+plot(NYS_Parks2)
+```
+
+```{r}
+#| message: false 
+#| fig-cap: "NYS DEC Owned Lands."
+plot(NYS_DEC2)
+```
+
+From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 82.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 55mph).
+
+The relationships between buffer x and properties y1, y2, etc. were assessed including the number of spatial features, number of unique names and the combined total number of acres.
+
+With this information, the points were converted back into raster layers, combined with the population raster into a multiraster.
+
+```{r}
+#| message: false
+#| echo: false
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
 str(NYS_DEC3)
 NYS_DEC4 <- vect(NYS_DEC3)
@@ -221,27 +154,6 @@ RelateDEC <- relate(Pop_coords5, NYS_DEC4, pairs = TRUE, relation = "intersects"
 Relate2DEC <- as.data.frame(RelateDEC)
 NYS_DEC5 <- NYS_DEC3 |> as.data.frame() |> select(CATEGORY, FACILITY, ACRES, ID)
 Relate3DEC <- full_join(NYS_DEC5, Relate2DEC, by = join_by(ID == id.y), keep = TRUE)
-```
-
-The Relate function takes the buffer around each point at the middle of a cell, finding how many spatial features it overlaps with and puts each pair of buffer-property connection (x,y) into a list.
-
-This list is then rejoined to a shape file containing selected attributes of the original in a one-to-many join using the property ID column created in the first line, this ID column matches the cell number (id.x) column in the pair list (id.x, id.y).
-
-This join is important to gather collective information on properties (spatial features) listed in id.y for each cell (id.x).
-
-```{r}
-nparks <- Relate3 |>
-  group_by(id.x) |>
-  summarise(number_of_parks = n_distinct(id.y))
-nnames <- Relate3 |>
-  group_by(id.x) |>
-  summarise(number_of_names = n_distinct(Facility_Name))
-acres <- Relate3 |>
-  group_by(id.x) |>
-  summarise(available_acres = sum(Total_Acres, na.rm = TRUE))
-```
-
-```{r}
 nparksDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(nparksDEC = n_distinct(id.y))
@@ -251,82 +163,75 @@ nnamesDEC <- Relate3DEC |>
 nacresDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(available_acres = sum(ACRES, na.rm = TRUE))
-```
-
-Extracts the total number of spatial features (nparks), total number of unique names of properties (nnames) and the combined number of acres (nacres) for each property (id.y) in range of each cell (or touching the buffer, id.x).
-
-Each attribute is now a new column after id.x
-
-```{r}
-N_NYS_Parks <- bind_cols(Pop_coords3, nparks$id.x, nparks$number_of_parks, nnames$number_of_names, acres$available_acres)
-names(N_NYS_Parks) <- c("ID","id.x", "nparks", "nnames", "acres", "geometry")
-```
-
-```{r}
 N_NYS_DEC <- bind_cols(Pop_coords3, nparksDEC$id.x, nparksDEC$nparksDEC, nnamesDEC$number_of_names, nacresDEC$available_acres)
 names(N_NYS_DEC) <- c("ID","id.x", "nparksDEC", "nnamesDEC", "acresDEC", "geometry")
-```
-
-Binds these new columns to the points created in the middle of each raster cell and renames them.
-
-```{r}
-nparks_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nparks") |> mask(Pop_Rasterworld4)
-nnames_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nnames") |> mask(Pop_Rasterworld4)
-acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "acres") |> mask(Pop_Rasterworld4)
-```
-
-```{r}
 nparksDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nparksDEC") |> mask(Pop_Rasterworld4)
 nnamesDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nnamesDEC") |> mask(Pop_Rasterworld4)
 acresDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "acresDEC") |> mask(Pop_Rasterworld4)
-```
 
-Rasterizes the points into raster layers for each attribute of NYS Parks Property and DEC lands using the specs of the population raster.
+# combining the rasters
 
-```{r}
 combined_nlands <- sum(nparks_raster, nparksDEC_raster) |> mask(Pop_Rasterworld4)
 names(combined_nlands) <- "nparksCombined"
 combined_nnames <- sum(nnames_raster, nnamesDEC_raster) |> mask(Pop_Rasterworld4)
 names(combined_nnames) <- "nnamesCombined"
 combined_nacres <- sum(acres_raster, acresDEC_raster) |> mask(Pop_Rasterworld4)
 names(combined_nacres) <- "nacresCombined"
+
+full_rasters <- c(Pop_Rasterworld4,
+                  nparks_raster,
+                  nnames_raster,
+                  acres_raster,
+                  nparksDEC_raster,
+                  nnamesDEC_raster,
+                  acresDEC_raster,
+                  combined_nlands,
+                  combined_nnames,
+                  combined_nacres)
 ```
 
-Combines the NYS park property and DEC land attribute values by adding them together to create combined raster layers.
+```{r}
+#| message: false
+#| label: pairs list of spatial relationships between cell ID (id.x) and property spatial features in range (id.y). 
+head(nparksDEC)
+```
 
 ```{r}
+#| message: false
+#| label: table with attribute values summarized for each id.x 
+head(N_NYS_DEC)
+```
+
+```{r}
+#| message: false
+#| fig-cap: "Number of NYS Parks spatial features in range."
 plot(nparks_raster)
 ```
 
-Number of NYS Parks spatial features in range.
-
 ```{r}
+#| message: false
+#| fig-cap: "Number of unique names of DEC lands in range."
 plot(nnamesDEC_raster)
 ```
 
-Number of unique names of DEC lands in range.
-
 ```{r}
+#| message: false
+#| fig-cap: "Combined number of acres of spatial features (that are at least partially) in range."
 plot(combined_nacres)
 ```
 
-Combined number of acres of spatial features (that are at least partially) in range.
+With the information in all population cells, the cells were then filtered to catch a majority of the population in urban and suburban areas of "large cities" or highly populated areas ("large population area").
 
-# Part 3a: Filtering for populations in cells over 200 people and then filtering by large population area.
+These include: Buffalo-Niagara (Erie/Niagara Counties) Rochester (Monroe County) Syracuse (Onondaga County) Capitol Region (Albany, Saratoga, Rensselaer, Schenectady Counties) North Metro (Dutchess, Ulster, Putnam, Orange Counties).
+
+The population raster was first filtered for cells with population \>200 people and then sub-filtered for each "large population area".
 
 ```{r}
+#| message: false
+#| echo: false 
 NYS_Counties3 <- vect(NYS_Counties2)
 large_city_areas <- ifel(Pop_Rasterworld4 > 200, Pop_Rasterworld4, NA)
 metro_rasters <- mask(full_rasters, large_city_areas)
-```
-
-Filters for all cells in the population raster above 200. This number was picked as it appeared to catch most of the suburban areas.
-
-```{r}
-plot(metro_rasters$nparks_median)
-```
-
-```{r}
 Buffalo_Niagara <- filter(NYS_Counties2, COUNTYFP %in% c("029", "063"))
 Rochester <- filter(NYS_Counties2, NAMELSADCO == "Monroe County")
 Syracuse <- filter(NYS_Counties2, NAMELSADCO == "Onondaga County")
@@ -338,17 +243,7 @@ R_mask <- mask(metro_rasters, Rochester)
 S_mask <- mask(metro_rasters, Syracuse)
 C_mask <- mask(metro_rasters, Capital_Region)
 NM_mask <- mask(metro_rasters, Northern_Metro)
-```
 
-Filters the original county subdivision shapefile from Tigris and masks the \>200 population pixels to specified counties to make "large population areas"
-
-```{r}
-plot(BN_mask)
-```
-
-This does leave in small villages outside the metro area (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population. (MIGHT LEAVE OUT)
-
-```{r}
 fullrasterswmetro <- c(full_rasters, BN_mask, R_mask, S_mask, C_mask, NM_mask)
 names(fullrasterswmetro) <- c("Population_T", "NYS_Parks_T", "NYS_Names_T", "NYS_Acres_T", "DEC_Lands_T", "DEC_Names_T", "DEC_Acres_T", "Com_Lands_T", "Com_Names_T", "Com_Acres_T",
                            "Population_BN", "NYS_Parks_BN", "NYS_Names_BN", "NYS_Acres_BN", "DEC_Lands_BN", "DEC_Names_BN", "DEC_Acres_BN", "Com_Lands_BN", "Com_Names_BN","Com_Acres_BN",
@@ -359,65 +254,47 @@ names(fullrasterswmetro) <- c("Population_T", "NYS_Parks_T", "NYS_Names_T", "NYS
 full_rastersdf <- as.data.frame(fullrasterswmetro)
 ```
 
-Combining all raster layers (large population area, overarching) into one multiraster, assigns new names and saves it as a dataframe for ggplot plotting.
-
-## Results
-
-# Part 4a: Plotting
-
 ```{r}
-ggplot(full_rastersdf)+
-    geom_line(aes(Com_Lands_T, Population_T), color = "black")+
-    geom_line(aes(Com_Lands_BN, Population_BN), color = "blue")+
-    geom_line(aes(Com_Lands_R, Population_R), color = "green")+
-    geom_line(aes(Com_Lands_S, Population_S), color = "gold")+
-    geom_line(aes(Com_Lands_CR, Population_CR), color = "red")+
-    geom_line(aes(Com_Lands_NM, Population_NM), color = "purple")
+#| message: false
+#| fig-cap: "Cells with population estimate > 200" 
+plot(metro_rasters)
 ```
 
-Warning: This may take a while...
-
 ```{r}
-#NYS_Parks3 <- vect(NYS_Parks2)
-#Relate <- relate(Pop_coords5, NYS_Parks3, pairs = TRUE, relation = "intersects", na.rm = FALSE)
+#| message: false
+#| fig-cap: "Cells >200 in Erie + Niagara Counties (Buffalo-Niagara large population area)."
+plot(BN_mask)
 ```
 
-This code preforms a relate finding all of the pairs (x -\> park1, x-\>park2, etc..) between a pixel and parks in range and outputs the result to a matrix.
+This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population.
+
+Lastly, a "Metro Area" (large population area) column was added to the combined population rasters. Its values, which contain the large population area name when its raster equals the population raster allow for comparison plots (box plots) using only two columns (population area, attribute).
 
 ```{r}
-#Relate2 <- as.data.frame(Relate)
-#Relate3 <- Relate2 |> group_by(id.x) |> summarise(number_of_parks = n_distinct(id.y))
+#| message: false 
+#| echo: false 
+full_rastersdfmetro <- full_rastersdf |> mutate(Metro_Area = case_when(Population_T == Population_BN ~ "Buffalo-Niagara",
+                                                                 Population_T == Population_R ~ "Rochester",
+                                                                 Population_T == Population_S ~ "Syracuse",
+                                                                 Population_T == Population_CR ~ "Capitol Region",
+                                                                 Population_T == Population_NM ~ "North Metro",
+                                                                 Population_T > 200 ~ "Other >200 Area"))
 ```
 
-Groups the matrix by cell id and condenses each group by finding the number of distinct Y values are in each group (the number of parks tied to each cell).
+With this, the project produces 60 raster layers for comparison with 33 used in the results.
 
-This gives the number of parks within range of each cell!
+# Results
 
-```{r}
-#N_NYS_Parks <- bind_cols(Pop_coords3, Relate3)
-```
+# Conclusion
 
-Binding the number of parks within range to the coordinates of each respective cell for rasterization.
+The hypothesis that a vast majority of the population would have access to less parks proved to be false, there was a roughly even distribution of upstate population and combined number of state properties in range.
 
-```{r}
-#NYS_Raster <- rasterize(N_NYS_Parks3, Pop_Rasterworld4, field = numeric, values = N_NYS_Parks$number_of_parks)
-#NYS_Raster2 <- mask(NYS_Raster, Pop_Rasterworld4)
-```
+The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the attributes highlight the following.
 
-Rasterizes the point features into a raster layer using the specifications of the population raster, assigning each point to a pixel.
+1)  Rochester and Syracuse were helped by diversity in names
 
-```{r}
-#Pop_Rasterworld6 <- c(Pop_Rasterworld4, NYS_Raster2)
-```
+etc., etc., etc.,
 
-Combines the number of parks raster layer with the population raster layer to make one raster with 2 layers!
+(Main conclusions upon adjusting distance buffer)
 
-This raster is currently broken and I am still trying to find the cause of the circles...
-
-```{r}
-#plot(NYS_Raster2)
-```
-
-# Part 2b: Figuring out number of NYS DEC lands in range...
-
-To be continued....
+Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraints.

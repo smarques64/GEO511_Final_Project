@@ -43,7 +43,7 @@ all acreage is counted of a polygon partially in range.
 
 Part 3) Isolating pixels of higher populations within a large population area
 
-Part 4) Creating plots for comparison
+Part 4) Creating plots for comparisons
 
 # Methods
 

@@ -43,7 +43,11 @@ jobs:
         with:
           # Bump when lockfile/R major targets change so caches do not mix.
           cache-version: 2
-
+          
+      - name: Install TinyTeX
+        run: |
+          quarto install tinytex --no-prompt
+          
       - name: Render and Publish
         uses: quarto-dev/quarto-actions/publish@v2
         with:

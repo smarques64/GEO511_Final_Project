@@ -43,7 +43,7 @@ all acreage is counted of a polygon partially in range.
 
 Part 3) Isolating pixels of higher populations within a large population area
 
-Part 4) Creating plots for comparisons
+Part 4) Creating plots for comparison
 
 # Methods
 
@@ -51,7 +51,7 @@ First, the population raster and property shape files (NYS Parks & DEC) were imp
 
 ```{r}
 #| message: false
-#| echo: false 
+#| echo: false
 library(tigris)
 library(terra)
 library(tibble)

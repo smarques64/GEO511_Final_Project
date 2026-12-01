@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      
+    env:
+      EARTH_USER: ${{ secrets.EARTH_USER }}
+      EARTH_PASS: ${{ secrets.EARTH_PASS }}
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

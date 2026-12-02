@@ -47,7 +47,7 @@ Part 4) Creating plots for comparisons
 
 # Methods
 
-First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269
+First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269). 
 
 ```{r}
 #| message: false
@@ -147,6 +147,40 @@ With this information, the points were converted back into raster layers, combin
 ```{r}
 #| message: false
 #| echo: false
+Pop_cells <- 1:ncell(Pop_Rasterworld4)
+Pop_coords <- xyFromCell(Pop_Rasterworld4, Pop_cells) |> as.data.frame() |> mutate(ID = Pop_cells)
+Pop_coords3 <- st_as_sf(Pop_coords, coords = c("x", "y"), crs = st_crs(target_crs))
+Pop_coords4 <- vect(Pop_coords3)
+Pop_coords5 <- terra::buffer(Pop_coords4, width = 132770.88)
+Pop_coords6 <- as.data.frame(Pop_coords5)
+
+# Finding # of NYS Parks
+
+NYS_Parks3 <- NYS_Parks2 |>
+  mutate("ID" = c(1:291))
+NYS_Parks4 <- vect(NYS_Parks3)
+Relate <- relate(Pop_coords5, NYS_Parks4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
+Relate2 <- as.data.frame(Relate)
+NYS_Parks5 <- NYS_Parks3 |> as.data.frame() |> select(Facility_Name, Total_Acres, ID)
+Relate3 <- full_join(NYS_Parks5, Relate2, by = join_by(ID == id.y), keep = TRUE)
+nparks <- Relate3 |>
+  group_by(id.x) |>
+  summarise(number_of_parks = n_distinct(id.y))
+nnames <- Relate3 |>
+  group_by(id.x) |>
+  summarise(number_of_names = n_distinct(Facility_Name))
+acres <- Relate3 |>
+  group_by(id.x) |>
+  summarise(available_acres = sum(Total_Acres, na.rm = TRUE))
+N_NYS_Parks <- bind_cols(Pop_coords3, nparks$id.x, nparks$number_of_parks, nnames$number_of_names, acres$available_acres)
+names(N_NYS_Parks) <- c("ID","id.x", "nparks", "nnames", "acres", "geometry")
+
+ggplot(N_NYS_Parks, aes(col = acres))+
+  geom_sf()
+nparks_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nparks") |> mask(Pop_Rasterworld4)
+nnames_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nnames") |> mask(Pop_Rasterworld4)
+acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "acres") |> mask(Pop_Rasterworld4)
+
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
 str(NYS_DEC3)
 NYS_DEC4 <- vect(NYS_DEC3)

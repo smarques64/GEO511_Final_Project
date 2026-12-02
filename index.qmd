@@ -199,19 +199,37 @@ acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field =
 #| echo: false 
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
 NYS_DEC4 <- vect(NYS_DEC3)
+```
+
+```{r}
 RelateDEC <- relate(Pop_coords5, NYS_DEC4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
 Relate2DEC <- as.data.frame(RelateDEC)
+```
+
+```{r}
 NYS_DEC5 <- NYS_DEC3 |> as.data.frame() |> select(CATEGORY, FACILITY, ACRES, ID)
 Relate3DEC <- full_join(NYS_DEC5, Relate2DEC, by = join_by(ID == id.y), keep = TRUE)
+```
+
+```{r}
 nparksDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(nparksDEC = n_distinct(id.y))
+```
+
+```{r}
 nnamesDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(number_of_names = n_distinct(FACILITY))
+```
+
+```{r}
 nacresDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(available_acres = sum(ACRES, na.rm = TRUE))
+```
+
+```{r}
 N_NYS_DEC <- bind_cols(Pop_coords3, nparksDEC$id.x, nparksDEC$nparksDEC, nnamesDEC$number_of_names, nacresDEC$available_acres)
 names(N_NYS_DEC) <- c("ID","id.x", "nparksDEC", "nnamesDEC", "acresDEC", "geometry")
 ```
@@ -353,4 +371,4 @@ etc., etc., etc.,
 
 (Main conclusions upon adjusting distance buffer)
 
-Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraints.
+Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraint.

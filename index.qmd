@@ -54,6 +54,7 @@ First, the population raster and property shape files (NYS Parks & DEC) were imp
 #| warning: false
 #| echo: false
 library(tigris)
+library(tidyterra)
 library(terra)
 library(tibble)
 library(tidyverse)
@@ -197,7 +198,6 @@ acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field =
 ```{r}
 #| echo: false 
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
-str(NYS_DEC3)
 NYS_DEC4 <- vect(NYS_DEC3)
 RelateDEC <- relate(Pop_coords5, NYS_DEC4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
 Relate2DEC <- as.data.frame(RelateDEC)

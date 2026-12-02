@@ -51,6 +51,7 @@ First, the population raster and property shape files (NYS Parks & DEC) were imp
 
 ```{r}
 #| message: false
+#| warning: false
 #| echo: false
 library(tigris)
 library(terra)
@@ -102,7 +103,10 @@ NYS_Counties2 <- NYS_Counties |>
   filter_out(NAMELSADCO == "Rockland County")
 
 United_States_Keep <- c("NY", "PA", "NJ", "VT", "CT", "MA")
+United_States_NY <- c("NY")
 United_States2 <- United_States |> filter(STUSPS %in% United_States_Keep)
+NYS <- United_States |> filter(STUSPS %in% United_States_NY)
+NYS2 <- st_transform(NYS, "EPSG:4269")
 Pop_Rasterworld2 <- crop(Pop_RasterWorld, United_States2, mask = TRUE)
 # Checking coordinate systems
   st_crs(Pop_RasterWorld)
@@ -129,13 +133,18 @@ plot(Pop_Rasterworld4)
 ```{r}
 #| message: false 
 #| fig-cap: "NYS Parks Property."
-plot(NYS_Parks2)
+ggplot()+
+  geom_sf(data = NYS2$geometry, fill = "white")+
+  geom_sf(data = NYS_Parks2$geometry, fill = "green")
 ```
 
 ```{r}
 #| message: false 
 #| fig-cap: "NYS DEC Owned Lands."
-plot(NYS_DEC2)
+ggplot()+
+  geom_sf(data = NYS2$geometry, fill = "white")+
+  geom_sf(data = NYS_DEC2$geometry, aes(fill = NYS_DEC2$CATEGORY))+
+  theme(legend.position = "right")
 ```
 
 From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 82.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 55mph).
@@ -153,7 +162,9 @@ Pop_coords3 <- st_as_sf(Pop_coords, coords = c("x", "y"), crs = st_crs(target_cr
 Pop_coords4 <- vect(Pop_coords3)
 Pop_coords5 <- terra::buffer(Pop_coords4, width = 132770.88)
 Pop_coords6 <- as.data.frame(Pop_coords5)
+```
 
+```{r}
 # Finding # of NYS Parks
 
 NYS_Parks3 <- NYS_Parks2 |>
@@ -174,13 +185,17 @@ acres <- Relate3 |>
   summarise(available_acres = sum(Total_Acres, na.rm = TRUE))
 N_NYS_Parks <- bind_cols(Pop_coords3, nparks$id.x, nparks$number_of_parks, nnames$number_of_names, acres$available_acres)
 names(N_NYS_Parks) <- c("ID","id.x", "nparks", "nnames", "acres", "geometry")
+```
 
-ggplot(N_NYS_Parks, aes(col = acres))+
-  geom_sf()
+```{r}
+#| echo: false 
 nparks_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nparks") |> mask(Pop_Rasterworld4)
 nnames_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nnames") |> mask(Pop_Rasterworld4)
 acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "acres") |> mask(Pop_Rasterworld4)
+```
 
+```{r}
+#| echo: false 
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
 str(NYS_DEC3)
 NYS_DEC4 <- vect(NYS_DEC3)
@@ -199,6 +214,10 @@ nacresDEC <- Relate3DEC |>
   summarise(available_acres = sum(ACRES, na.rm = TRUE))
 N_NYS_DEC <- bind_cols(Pop_coords3, nparksDEC$id.x, nparksDEC$nparksDEC, nnamesDEC$number_of_names, nacresDEC$available_acres)
 names(N_NYS_DEC) <- c("ID","id.x", "nparksDEC", "nnamesDEC", "acresDEC", "geometry")
+```
+
+```{r}
+#| echo: false 
 nparksDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nparksDEC") |> mask(Pop_Rasterworld4)
 nnamesDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nnamesDEC") |> mask(Pop_Rasterworld4)
 acresDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "acresDEC") |> mask(Pop_Rasterworld4)
@@ -290,14 +309,17 @@ full_rastersdf <- as.data.frame(fullrasterswmetro)
 
 ```{r}
 #| message: false
-#| fig-cap: "Cells with population estimate > 200" 
-plot(metro_rasters)
+#| fig-cap: "Cells with population estimate > 200"
+ggplot()+
+  geom_sf(data = NYS2, fill = "white")+
+  geom_spatraster(data = metro_rasters$nparksDEC_median, na.rm = FALSE)
+  
 ```
 
 ```{r}
 #| message: false
 #| fig-cap: "Cells >200 in Erie + Niagara Counties (Buffalo-Niagara large population area)."
-plot(BN_mask)
+plot(BN_mask$nparksCombined, xlim = c(-79.5, -78), ylim = c(42,44))
 ```
 
 This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population.

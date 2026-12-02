@@ -173,8 +173,12 @@ NYS_Parks3 <- NYS_Parks2 |>
 NYS_Parks4 <- vect(NYS_Parks3)
 Relate <- relate(Pop_coords5, NYS_Parks4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
 Relate2 <- as.data.frame(Relate)
+rm(Relate)
+gc()
 NYS_Parks5 <- NYS_Parks3 |> as.data.frame() |> select(Facility_Name, Total_Acres, ID)
 Relate3 <- full_join(NYS_Parks5, Relate2, by = join_by(ID == id.y), keep = TRUE)
+rm(Relate2)
+gc()
 nparks <- Relate3 |>
   group_by(id.x) |>
   summarise(number_of_parks = n_distinct(id.y))
@@ -209,6 +213,8 @@ Relate2DEC <- as.data.frame(RelateDEC)
 ```{r}
 NYS_DEC5 <- NYS_DEC3 |> as.data.frame() |> select(CATEGORY, FACILITY, ACRES, ID)
 Relate3DEC <- full_join(NYS_DEC5, Relate2DEC, by = join_by(ID == id.y), keep = TRUE)
+rm(RelateDEC, Relate2DEC)
+gc()
 ```
 
 ```{r}
@@ -221,6 +227,7 @@ nparksDEC <- Relate3DEC |>
 nnamesDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(number_of_names = n_distinct(FACILITY))
+
 ```
 
 ```{r}

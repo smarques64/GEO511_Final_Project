@@ -53,6 +53,7 @@ Part 4) Creating plots for comparisons
 First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269). 
 
 ```{r}
+# loading necessary libraries 
 #| message: false
 #| warning: false
 #| output: false 
@@ -68,6 +69,7 @@ library(httr)
 library(jsonlite)
 library(earthdatalogin)
 
+# Gets environmental variables from .renviron (desktop) or secrets in Github, used for Earthdata user & pass. 
 earth_user <- Sys.getenv("EARTH_USER")
 earth_pass <- Sys.getenv("EARTH_PASS")
 stopifnot(nzchar(earth_user), nzchar(earth_pass))
@@ -303,21 +305,24 @@ head(N_NYS_DEC)
 
 ```{r}
 #| message: false
-#| fig-cap: "Number of NYS Parks spatial features in range."
-plot(nparks_raster)
+#| fig.align: center 
+#| fig.width: 10 
+ggplot(nnames_raster)+
+  geom_spatraster(data = nnames_raster)+
+  labs(title = "Access to Unique State Parks")+
+  scale_fill_viridis_c(na.value = "transparent")
 ```
 
 ```{r}
 #| message: false
-#| fig-cap: "Number of unique names of DEC lands in range."
-plot(nnamesDEC_raster)
+#| fig.align: center 
+#| fig.width: 10 
+ggplot(nnamesDEC_raster)+
+  geom_spatraster(data = nnamesDEC_raster)+
+  labs(title = "Access to Unique DEC Lands")+
+  scale_fill_viridis_c(na.value = "transparent")
 ```
 
-```{r}
-#| message: false
-#| fig-cap: "Combined number of acres of spatial features (that are at least partially) in range."
-plot(combined_nacres)
-```
 
 With the information in all population cells, the cells were then filtered to catch a majority of the population in urban and suburban areas of "large cities" or highly populated areas ("large population area").
 
@@ -361,7 +366,8 @@ full_rastersdf <- as.data.frame(fullrasterswmetro)
 # displays cells with population > 200
 ggplot()+
   geom_sf(data = NYS2, fill = "white")+
-  geom_spatraster(data = metro_rasters$nparksDEC_median, na.rm = TRUE)
+  geom_spatraster(data = metro_rasters$nparksDEC_median, na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")
   
 ```
 
@@ -373,8 +379,9 @@ ggplot()+
 ggplot()+
   geom_spatraster(data = BN_mask$nparksCombined)+
   geom_sf(data = Buffalo_Niagara, fill = NA)+
-  xlim(-79.5, -78)+
-  ylim(42,44)
+  xlim(-79.2, -78.2)+
+  ylim(42.4,43.4)+
+  scale_fill_viridis_c(na.value = "transparent")
   
 ```
 
@@ -385,73 +392,69 @@ Lastly, a "Metro Area" (large population area) column was added to the combined 
 ```{r}
 #| message: false 
 # creates a new column "Metro_Area" within the data.frame to easily plot each large population area.
-full_rastersdfmetro <- full_rastersdf |> mutate(Metro_Area = case_when(Population_T == Population_BN ~ "Buffalo-Niagara",
-                                                                 Population_T == Population_R ~ "Rochester",
-                                                                 Population_T == Population_S ~ "Syracuse",
-                                                                 Population_T == Population_CR ~ "Capitol Region",
-                                                                 Population_T == Population_NM ~ "North Metro",
-                                                                 Population_T > 200 ~ "Other >200 Area"))
+full_rastersdfmetro <- full_rastersdf |> mutate(Large_Population_Area = case_when(Population_T == Population_BN ~ "6-Buffalo-Niagara",
+                                                                 Population_T == Population_R ~ "5-Rochester",
+                                                                 Population_T == Population_S ~ "4-Syracuse",
+                                                                 Population_T == Population_CR ~ "3-Capitol-Region",
+                                                                 Population_T == Population_NM ~ "2-North-Metro",
+                                                                 Population_T > 200 ~ "1-Other_>_200_Area",
+                                                                 Population_T <= 200 ~ "0-Rural_Area"))
 
-assigned_colors <- c("Buffalo-Niagara" = "blue",
-                     "Rochester" = "green",
-                     "Syracuse" = "gold",
-                     "Capitol-Region" = "red",
-                     "North-Metro" = "purple",
-                     "Other_>_200_Area" = "black",
-                     "Rural_Area" = "black")
+assigned_colors <- c("6-Buffalo-Niagara" = "blue",
+                     "5-Rochester" = "green",
+                     "4-Syracuse" = "gold",
+                     "3-Capitol-Region" = "red",
+                     "2-North-Metro" = "purple",
+                     "1-Other_>_200_Area" = "black",
+                     "0-Rural_Area" = "black")
+
+full_rastersdfmetro2 <- full_rastersdfmetro |> filter_out(Large_Population_Area == "0-Rural_Area")
+
+assigned_colors2 <- c("6-Buffalo-Niagara" = "blue",
+                     "5-Rochester" = "green",
+                     "4-Syracuse" = "gold",
+                     "3-Capitol-Region" = "red",
+                     "2-North-Metro" = "purple",
+                     "1-Other_>_200_Area" = "grey",
+                     "0-Rural_Area" = "black")
 ```
 
 With this, the project produces 60 raster layers for comparison with 33 used in the results.
 
 # Results
 
-```{r}
-#| message: false
-# draws raster of number of spatial features  
-ggplot(fullrasterswmetro)+
-  geom_spatraster(data = fullrasterswmetro$Com_Lands_T)+
-  labs(title = "Access to State Owned-Lands and Conservation Easements")+
-  scale_fill_viridis_c()
-```
 
 ```{r}
 #| message: false
+#| fig.align: center 
+#| fig.width: 10 
 # draws the raster of number of unique names 
 ggplot(fullrasterswmetro)+
   geom_spatraster(data = fullrasterswmetro$Com_Names_T)+
   labs(title = "Access to Number of Unique State-Owned Lands (Names)")+
-  scale_fill_viridis_c()
+  scale_fill_viridis_c(na.value = "transparent")
 ```
 
 ```{r}
 #| message: false 
+#| fig.align: center 
+#| fig.width: 10 
 # Draws the raster of combined number of acres 
 ggplot(fullrasterswmetro)+
   geom_spatraster(data = fullrasterswmetro$Com_Acres_T)+
   labs(title = "Access to Number of Acres")+
-  scale_fill_viridis_c()
-```
-```{r}
-#| warning: false
-#| message: false 
-# plots line graph (Population v. spatial features) with set color scale. 
-ggplot(full_rastersdfmetro)+
-  geom_line(aes(full_rastersdfmetro$Com_Lands_T, full_rastersdfmetro$Population_T,
-                color = full_rastersdfmetro$Large_Population_Area))+
-  scale_color_manual(values = assigned_colors)+
-  labs(title = "Access to State-Owned Lands and Conservation Easements by Upstate Population")+
-  xlab("Number of State-Owned Lands and Conservation Easements")+
-  ylab("Population")+
-  ylim(200,6000)
+  scale_fill_viridis_c(na.value= "transparent")
 ```
 
 ```{r}
 #| warning: false 
 #| message: false 
+#| fig.align: center 
+#| fig.width: 10 
 # Plots line graph (Population v. Names) with set color scale
-ggplot(full_rastersdfmetro)+
-  geom_line(aes(full_rastersdfmetro$Com_Names_T, full_rastersdfmetro$Population_T,
-                color = full_rastersdfmetro$Large_Population_Area))+
+ggplot(full_rastersdfmetro2)+
+  geom_line(aes(full_rastersdfmetro2$Com_Names_T, full_rastersdfmetro2$Population_T,
+                color = full_rastersdfmetro2$Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Access to Number of Unique State-Owned Lands by Upstate Population")+
   xlab("Number Of Unique State Lands")+
@@ -461,17 +464,68 @@ ggplot(full_rastersdfmetro)+
 
 ```{r}
 #| warning: false 
-#| message: false 
+#| message: false
+#| fig.align: center 
+#| fig.width: 10 
 # Plots line graph (Population v. Acres) with set color scale 
-ggplot(full_rastersdfmetro)+
-  geom_line(aes(full_rastersdfmetro$Com_Acres_T, full_rastersdfmetro$Population_T,
-                color = full_rastersdfmetro$Large_Population_Area))+
+ggplot(full_rastersdfmetro2)+
+  geom_line(aes(full_rastersdfmetro2$Com_Acres_T, full_rastersdfmetro2$Population_T,
+                color = full_rastersdfmetro2$Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Number of Accessible Acres by Upstate Population")+
   xlab("Number of Accessible Acres")+
   ylab("Population")+
   ylim(200,6000)
 ```
+
+```{r}
+#| fig.align: center 
+#| fig.width: 10
+
+ggplot(full_rastersdfmetro2)+
+  geom_boxplot(aes(Large_Population_Area, NYS_Names_T, fill = Large_Population_Area), color = "black")+
+  scale_fill_manual(values = assigned_colors2)+
+  labs(title = "Number of Unique State Parks Properties (Names) per Large Population Area")+
+  xlab("Large Population Area")+
+  ylab("Number of Unique State Parks Properties (Names)")
+```
+
+```{r}
+#| fig.align: center 
+#| fig.width: 10
+
+ggplot(full_rastersdfmetro2)+
+  geom_boxplot(aes(Large_Population_Area, NYS_Acres_T, fill = Large_Population_Area), color = "black")+
+  scale_fill_manual(values = assigned_colors2)+
+  labs(title = "Number of State Parks Properties Acres per Large Population Area")+
+  xlab("Large Population Area")+
+  ylab("Number of Acres")
+```
+
+```{r}
+#| fig.align: center 
+#| fig.width: 10
+
+ggplot(full_rastersdfmetro2)+
+  geom_boxplot(aes(Large_Population_Area, DEC_Names_T, fill = Large_Population_Area), color = "black")+
+  scale_fill_manual(values = assigned_colors2)+
+  labs(title = "Number of Unique DEC Lands per Large Population Area")+
+  xlab("Large Population Area")+
+  ylab("Number of DEC Lands")
+```
+
+```{r}
+#| fig.align: center 
+#| fig.width: 10
+
+ggplot(full_rastersdfmetro2)+
+  geom_boxplot(aes(Large_Population_Area, DEC_Acres_T, fill = Large_Population_Area), color = "black")+
+  scale_fill_manual(values = assigned_colors2)+
+  labs(title = "Number of DEC Lands Acres")+
+  xlab("Large Population Area")+
+  ylab("Number of Acres")
+```
+
 
 
 

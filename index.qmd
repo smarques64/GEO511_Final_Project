@@ -2,11 +2,14 @@
 title: "Upstate NY Parks Project"
 author: Samuel Marques 
 subtitle: "Analyzing the distribution of population and access to Upstate NY State Parks and state owned environmental lands"
+theme: slate
 date: today
 date-format: long
 format:
   html:
+    code-fold: true
     df-print: kable 
+    syntax-highlighting: arrow-dark
 ---
 
 # Introduction & Reasoning
@@ -52,7 +55,7 @@ First, the population raster and property shape files (NYS Parks & DEC) were imp
 ```{r}
 #| message: false
 #| warning: false
-#| echo: false
+#| output: false 
 library(tigris)
 library(tidyterra)
 library(terra)
@@ -109,13 +112,8 @@ United_States2 <- United_States |> filter(STUSPS %in% United_States_Keep)
 NYS <- United_States |> filter(STUSPS %in% United_States_NY)
 NYS2 <- st_transform(NYS, "EPSG:4269")
 Pop_Rasterworld2 <- crop(Pop_RasterWorld, United_States2, mask = TRUE)
-# Checking coordinate systems
-  st_crs(Pop_RasterWorld)
-  st_crs(NYS_Counties2)
-# Translating population raster's coordinate system to NAD1983 (NYS_Upstate_C)
 target_crs <- "EPSG:4269"
 Pop_Rasterworld3 <- project(Pop_Rasterworld2, target_crs, method = "bilinear")
-st_crs(Pop_Rasterworld3)
 # cropping PopRasterworld2 to Upstate NY
 Pop_Rasterworld4 <- crop(Pop_Rasterworld3, NYS_Counties2, mask = TRUE)
 
@@ -144,8 +142,7 @@ ggplot()+
 #| fig-cap: "NYS DEC Owned Lands."
 ggplot()+
   geom_sf(data = NYS2$geometry, fill = "white")+
-  geom_sf(data = NYS_DEC2$geometry, aes(fill = NYS_DEC2$CATEGORY))+
-  theme(legend.position = "right")
+  geom_sf(data = NYS_DEC2$geometry, fill = "brown")
 ```
 
 From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 82.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 55mph).
@@ -156,16 +153,19 @@ With this information, the points were converted back into raster layers, combin
 
 ```{r}
 #| message: false
-#| echo: false
+#| output: false 
 Pop_cells <- 1:ncell(Pop_Rasterworld4)
 Pop_coords <- xyFromCell(Pop_Rasterworld4, Pop_cells) |> as.data.frame() |> mutate(ID = Pop_cells)
 Pop_coords3 <- st_as_sf(Pop_coords, coords = c("x", "y"), crs = st_crs(target_crs))
 Pop_coords4 <- vect(Pop_coords3)
-Pop_coords5 <- terra::buffer(Pop_coords4, width = 132770.88)
+Pop_coords5 <- terra::buffer(Pop_coords4, width = 108630.72)
 Pop_coords6 <- as.data.frame(Pop_coords5)
 ```
 
 ```{r}
+#| message: false 
+#| output: false 
+
 # Finding # of NYS Parks
 
 NYS_Parks3 <- NYS_Parks2 |>
@@ -193,24 +193,30 @@ names(N_NYS_Parks) <- c("ID","id.x", "nparks", "nnames", "acres", "geometry")
 ```
 
 ```{r}
-#| echo: false 
+#| message: false 
+#| output: false 
 nparks_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nparks") |> mask(Pop_Rasterworld4)
 nnames_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nnames") |> mask(Pop_Rasterworld4)
 acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "acres") |> mask(Pop_Rasterworld4)
 ```
 
 ```{r}
-#| echo: false 
+#| message: false 
+#| output: false 
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
 NYS_DEC4 <- vect(NYS_DEC3)
 ```
 
 ```{r}
+#| message: false 
+#| output: false 
 RelateDEC <- relate(Pop_coords5, NYS_DEC4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
 Relate2DEC <- as.data.frame(RelateDEC)
 ```
 
 ```{r}
+#| message: false
+#| output: false 
 NYS_DEC5 <- NYS_DEC3 |> as.data.frame() |> select(CATEGORY, FACILITY, ACRES, ID)
 Relate3DEC <- full_join(NYS_DEC5, Relate2DEC, by = join_by(ID == id.y), keep = TRUE)
 rm(RelateDEC, Relate2DEC)
@@ -218,12 +224,16 @@ gc()
 ```
 
 ```{r}
+#| message: false 
+#| output: false 
 nparksDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(nparksDEC = n_distinct(id.y))
 ```
 
 ```{r}
+#| message: false 
+#| output: false 
 nnamesDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(number_of_names = n_distinct(FACILITY))
@@ -231,18 +241,23 @@ nnamesDEC <- Relate3DEC |>
 ```
 
 ```{r}
+#| message: false 
+#| output: false 
 nacresDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(available_acres = sum(ACRES, na.rm = TRUE))
 ```
 
 ```{r}
+#| message: false 
+#| output: false 
 N_NYS_DEC <- bind_cols(Pop_coords3, nparksDEC$id.x, nparksDEC$nparksDEC, nnamesDEC$number_of_names, nacresDEC$available_acres)
 names(N_NYS_DEC) <- c("ID","id.x", "nparksDEC", "nnamesDEC", "acresDEC", "geometry")
 ```
 
 ```{r}
-#| echo: false 
+#| message: false 
+#| output: false
 nparksDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nparksDEC") |> mask(Pop_Rasterworld4)
 nnamesDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nnamesDEC") |> mask(Pop_Rasterworld4)
 acresDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "acresDEC") |> mask(Pop_Rasterworld4)
@@ -306,21 +321,23 @@ The population raster was first filtered for cells with population \>200 people 
 
 ```{r}
 #| message: false
-#| echo: false 
-NYS_Counties3 <- vect(NYS_Counties2)
+#| output: false 
 large_city_areas <- ifel(Pop_Rasterworld4 > 200, Pop_Rasterworld4, NA)
 metro_rasters <- mask(full_rasters, large_city_areas)
-Buffalo_Niagara <- filter(NYS_Counties2, COUNTYFP %in% c("029", "063"))
-Rochester <- filter(NYS_Counties2, NAMELSADCO == "Monroe County")
-Syracuse <- filter(NYS_Counties2, NAMELSADCO == "Onondaga County")
-Capital_Region <- filter(NYS_Counties2, NAMELSADCO %in% c("Albany County", "Columbia County", "Rensselaer County", "Schenectady County", "Saratoga County"))
-Northern_Metro <- filter(NYS_Counties2, NAMELSADCO %in% c("Dutchess County", "Orange County", "Ulster County", "Putnam County"))
+NYS_Counties3 <- st_transform(NYS_Counties2, crs = "EPSG:4269")
+Buffalo_Niagara <- filter(NYS_Counties3, COUNTYFP %in% c("029", "063"))
+Rochester <- filter(NYS_Counties3, NAMELSADCO == "Monroe County")
+Syracuse <- filter(NYS_Counties3, NAMELSADCO == "Onondaga County")
+Capital_Region <- filter(NYS_Counties3, NAMELSADCO %in% c("Albany County", "Columbia County", "Rensselaer County", "Schenectady County", "Saratoga County"))
+Northern_Metro <- filter(NYS_Counties3, NAMELSADCO %in% c("Dutchess County", "Orange County", "Ulster County", "Putnam County"))
 
 BN_mask <- mask(metro_rasters, Buffalo_Niagara)
 R_mask <- mask(metro_rasters, Rochester)
 S_mask <- mask(metro_rasters, Syracuse)
 C_mask <- mask(metro_rasters, Capital_Region)
 NM_mask <- mask(metro_rasters, Northern_Metro)
+
+# combines all rasters into one multiraster layer, assigns each the correct name. 
 
 fullrasterswmetro <- c(full_rasters, BN_mask, R_mask, S_mask, C_mask, NM_mask)
 names(fullrasterswmetro) <- c("Population_T", "NYS_Parks_T", "NYS_Names_T", "NYS_Acres_T", "DEC_Lands_T", "DEC_Names_T", "DEC_Acres_T", "Com_Lands_T", "Com_Names_T", "Com_Acres_T",
@@ -335,16 +352,24 @@ full_rastersdf <- as.data.frame(fullrasterswmetro)
 ```{r}
 #| message: false
 #| fig-cap: "Cells with population estimate > 200"
+# displays cells with population > 200
 ggplot()+
   geom_sf(data = NYS2, fill = "white")+
-  geom_spatraster(data = metro_rasters$nparksDEC_median, na.rm = FALSE)
+  geom_spatraster(data = metro_rasters$nparksDEC_median, na.rm = TRUE)
   
 ```
 
 ```{r}
 #| message: false
 #| fig-cap: "Cells >200 in Erie + Niagara Counties (Buffalo-Niagara large population area)."
-plot(BN_mask$nparksCombined, xlim = c(-79.5, -78), ylim = c(42,44))
+
+# Displays population > 200 cropped to Erie and Niagara Counties. 
+ggplot()+
+  geom_spatraster(data = BN_mask$nparksCombined)+
+  geom_sf(data = Buffalo_Niagara, fill = NA)+
+  xlim(-79.5, -78)+
+  ylim(42,44)
+  
 ```
 
 This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population.
@@ -353,7 +378,7 @@ Lastly, a "Metro Area" (large population area) column was added to the combined 
 
 ```{r}
 #| message: false 
-#| echo: false 
+# creates a new column "Metro_Area" within the data.frame to easily plot each large population area.
 full_rastersdfmetro <- full_rastersdf |> mutate(Metro_Area = case_when(Population_T == Population_BN ~ "Buffalo-Niagara",
                                                                  Population_T == Population_R ~ "Rochester",
                                                                  Population_T == Population_S ~ "Syracuse",
@@ -365,6 +390,76 @@ full_rastersdfmetro <- full_rastersdf |> mutate(Metro_Area = case_when(Populatio
 With this, the project produces 60 raster layers for comparison with 33 used in the results.
 
 # Results
+
+```{r}
+#| message: false
+# draws raster of number of spatial features  
+ggplot(fullrasterswmetro)+
+  geom_spatraster(data = fullrasterswmetro$Com_Lands_T)+
+  labs(title = "Access to State Owned-Lands and Conservation Easements")+
+  scale_fill_viridis_c()
+```
+
+```{r}
+#| message: false
+# draws the raster of number of unique names 
+ggplot(fullrasterswmetro)+
+  geom_spatraster(data = fullrasterswmetro$Com_Names_T)+
+  labs(title = "Access to Number of Unique State-Owned Lands (Names)")+
+  scale_fill_viridis_c()
+```
+
+```{r}
+#| message: false 
+# Draws the raster of combined number of acres 
+ggplot(fullrasterswmetro)+
+  geom_spatraster(data = fullrasterswmetro$Com_Acres_T)+
+  labs(title = "Access to Number of Acres")+
+  scale_fill_viridis_c()
+```
+```{r}
+#| warning: false
+#| message: false 
+# plots line graph (Population v. spatial features) with set color scale. 
+ggplot(full_rastersdfmetro2)+
+  geom_line(aes(full_rastersdfmetro2$Com_Lands_T, full_rastersdfmetro2$Population_T,
+                color = full_rastersdfmetro2$Large_Population_Area))+
+  scale_color_manual(values = assigned_colors)+
+  labs(title = "Access to State-Owned Lands and Conservation Easements by Upstate Population")+
+  xlab("Number of State-Owned Lands and Conservation Easements")+
+  ylab("Population")+
+  ylim(200,6000)
+```
+
+```{r}
+#| warning: false 
+#| message: false 
+# Plots line graph (Population v. Names) with set color scale
+ggplot(full_rastersdfmetro2)+
+  geom_line(aes(full_rastersdfmetro2$Com_Names_T, full_rastersdfmetro2$Population_T,
+                color = full_rastersdfmetro2$Large_Population_Area))+
+  scale_color_manual(values = assigned_colors)+
+  labs(title = "Access to Number of Unique State-Owned Lands by Upstate Population")+
+  xlab("Number Of Unique State Lands")+
+  ylab("Population")+
+  ylim(200,6000)
+```
+
+```{r}
+#| warning: false 
+#| message: false 
+# Plots line graph (Population v. Acres) with set color scale 
+ggplot(full_rastersdfmetro2)+
+  geom_line(aes(full_rastersdfmetro2$Com_Acres_T, full_rastersdfmetro2$Population_T,
+                color = full_rastersdfmetro2$Large_Population_Area))+
+  scale_color_manual(values = assigned_colors)+
+  labs(title = "Number of Accessible Acres by Upstate Population")+
+  xlab("Number of Accessible Acres")+
+  ylab("Population")+
+  ylim(200,6000)
+```
+
+
 
 # Conclusion
 

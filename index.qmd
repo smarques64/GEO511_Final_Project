@@ -513,8 +513,10 @@ The hypothesis that a vast majority of the population would have access to less 
 
 The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the attributes highlight the following.
 
-1)  Rochester and Syracuse were helped in standing by diversity in name while the Capitol Region was propelled by acreage.
+1) Rochester and Syracuse were helped in standing by diversity in name while the Capitol Region was propelled by acreage.
 
-2) 
+2) The Buffalo-Niagara Region had by far the lowest range of access values and consistently ranked behind all other large population areas (even in comparison to Rochester and Syracuse where population centers are very concentrated). 
+
+3) The North-Metro area while heavily boosted by NYS Parks in the downstate areas fell behind when integrating DEC Lands. 
 
 Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraint.

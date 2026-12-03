@@ -437,7 +437,7 @@ ggplot(fullrasterswmetro)+
 # plots line graph (Population v. spatial features) with set color scale. 
 ggplot(full_rastersdfmetro)+
   geom_line(aes(full_rastersdfmetro$Com_Lands_T, full_rastersdfmetro$Population_T,
-                color = Large_Population_Area))+
+                color = full_rastersdfmetro$Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Access to State-Owned Lands and Conservation Easements by Upstate Population")+
   xlab("Number of State-Owned Lands and Conservation Easements")+
@@ -451,7 +451,7 @@ ggplot(full_rastersdfmetro)+
 # Plots line graph (Population v. Names) with set color scale
 ggplot(full_rastersdfmetro)+
   geom_line(aes(full_rastersdfmetro$Com_Names_T, full_rastersdfmetro$Population_T,
-                color = Large_Population_Area))+
+                color = full_rastersdfmetro$Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Access to Number of Unique State-Owned Lands by Upstate Population")+
   xlab("Number Of Unique State Lands")+
@@ -465,7 +465,7 @@ ggplot(full_rastersdfmetro)+
 # Plots line graph (Population v. Acres) with set color scale 
 ggplot(full_rastersdfmetro)+
   geom_line(aes(full_rastersdfmetro$Com_Acres_T, full_rastersdfmetro$Population_T,
-                color = Large_Population_Area))+
+                color = full_rastersdfmetro$Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Number of Accessible Acres by Upstate Population")+
   xlab("Number of Accessible Acres")+

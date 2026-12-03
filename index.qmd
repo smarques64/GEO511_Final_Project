@@ -481,7 +481,7 @@ The hypothesis that a vast majority of the population would have access to less 
 
 The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the attributes highlight the following.
 
-1)  Rochester and Syracuse were helped by diversity in name
+1)  Rochester and Syracuse were helped by diversity in name.
 
 
 (Main conclusions upon adjusting distance buffer)

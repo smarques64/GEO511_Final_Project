@@ -9,22 +9,21 @@ format:
   html:
     code-fold: true
     df-print: kable 
-    syntax-highlighting: arrow-dark
 ---
 
 # Introduction & Reasoning
 
-New York State (NYS) has a proud history of recreation and conservation, containing the largest number of state parks (not area) of any state in the United States (SOURCE). With this there are numerous environmental lands owned by the NYS Department of Environmental Conservation (NYS DEC) including State Forests, Wildlife Management Areas and all environmental land in the Adirondack and Catskill parks. Despite New Yorkers across the state paying for this land, there are obvious spatial discrepancies giving easier access to people living in certain areas of the state, allowing them more options for a day trip to hike or partake in other recreational activities.
+New York State (NYS) has a proud history of recreation and conservation, containing the one of the largest number of state parks of any state in the United States (Maphis, 2026). This is also not including numerous environmental lands for conservation and recreation owned by the NYS Department of Environmental Conservation (NYS DEC) including State Forests, Wildlife Management Areas and all environmental land in the Adirondack and Catskill parks. Despite New Yorkers across the state paying for this land, there are obvious spatial discrepancies giving easier access to people living in certain areas of the state, allowing them more options for a day trip to hike or partake in other recreational activities.
 
 However, what is not known is the exact degree of access different population centers have to these lands. For example, does Rochester or Buffalo have easier access? Or where does most of the Upstate NY population fall in terms of access? Through this research I plan to answer the following questions:
 
-1: Which large population clusters have the greatest day-access to NYS Parks or NYS DEC lands or both?
+1: Which large population clusters have the greatest day-access (~ 90 minute drive) to NYS Parks or NYS DEC lands or both?
 
 2: What is the general range of access across these population clusters?
 
 3: Where does most of upstate NY fall on a distribution of population and number of parks and DEC lands within range? (does the vast majority of the state have lesser access then most rural areas or somewhere in the middle?)
 
-# Method Overview & Data Colleciton
+# Method Overview & Data Collection
 
 The data used in this project originates from the following sources
 
@@ -40,9 +39,9 @@ The methodology detailing the use of this data will be broken into four distinct
 
 Part 1) Importing and setting up the data.
 
-Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and acreage) within the specified range
+Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and *acreage) within the specified range
 
-all acreage is counted of a polygon partially in range.
+*all acreage is counted of a polygon partially in range.
 
 Part 3) Isolating pixels of higher populations within a large population area
 
@@ -54,6 +53,7 @@ First, the population raster and property shape files (NYS Parks & DEC) were imp
 
 ```{r}
 # loading necessary libraries 
+#| label: Importing + Setting Up Data for Relation
 #| message: false
 #| warning: false
 #| output: false 
@@ -127,33 +127,38 @@ NYS_DEC2 <- st_transform(NYS_DEC, "EPSG:4269")
 
 ```{r}
 #| message: false 
-#| fig-cap: "Population raster"
-plot(Pop_Rasterworld4)
+#| output: false 
+ggplot()+
+  geom_spatraster(data = Pop_Rasterworld4)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  labs(title = "Population Raster")
+```
+
+```{r}
+#| label: Code 3
+#| message: false 
+ggplot()+
+  geom_sf(data = NYS2$geometry, fill = "white")+
+  geom_sf(data = NYS_Parks2$geometry, fill = "green")+
+  labs(title = "NYS Parks Property")
 ```
 
 ```{r}
 #| message: false 
-#| fig-cap: "NYS Parks Property."
 ggplot()+
   geom_sf(data = NYS2$geometry, fill = "white")+
-  geom_sf(data = NYS_Parks2$geometry, fill = "green")
+  geom_sf(data = NYS_DEC2$geometry, fill = "brown")+
+  labs(title = "NYS DEC Owned Lands")
 ```
 
-```{r}
-#| message: false 
-#| fig-cap: "NYS DEC Owned Lands."
-ggplot()+
-  geom_sf(data = NYS2$geometry, fill = "white")+
-  geom_sf(data = NYS_DEC2$geometry, fill = "brown")
-```
+From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 67.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 45mph). 45mph was chosen to simulate connectivity constraints and slower speeds in denser areas. 
 
-From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 82.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 55mph).
-
-The relationships between buffer x and properties y1, y2, etc. were assessed including the number of spatial features, number of unique names and the combined total number of acres.
+The relationships between buffer x and properties y1, y2, etc. were assessed including the number of unique names and the combined total number of acres.
 
 With this information, the points were converted back into raster layers, combined with the population raster into a multiraster.
 
 ```{r}
+#| label: Creating Buffers 
 #| message: false
 #| output: false 
 Pop_cells <- 1:ncell(Pop_Rasterworld4)
@@ -165,6 +170,7 @@ Pop_coords6 <- as.data.frame(Pop_coords5)
 ```
 
 ```{r}
+#| label: Performing The Relate & Computing Values - NYS Parks Property 
 #| message: false 
 #| output: false 
 
@@ -198,79 +204,44 @@ names(N_NYS_Parks) <- c("ID","id.x", "nparks", "nnames", "acres", "geometry")
 ```
 
 ```{r}
+#| label: Performing The Relate & Computing Values - NYS DEC Lands
 #| message: false 
 #| output: false 
 nparks_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nparks") |> mask(Pop_Rasterworld4)
 nnames_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "nnames") |> mask(Pop_Rasterworld4)
 acres_raster <- rasterize(N_NYS_Parks, Pop_Rasterworld4, fun = "median", field = "acres") |> mask(Pop_Rasterworld4)
-```
-
-```{r}
-#| message: false 
-#| output: false 
 NYS_DEC3 <- NYS_DEC2 |> mutate("ID" = c(1:2000))
 NYS_DEC4 <- vect(NYS_DEC3)
-```
-
-```{r}
-#| message: false 
-#| output: false 
 RelateDEC <- relate(Pop_coords5, NYS_DEC4, pairs = TRUE, relation = "intersects", na.rm = FALSE)
 Relate2DEC <- as.data.frame(RelateDEC)
-```
-
-```{r}
-#| message: false
-#| output: false 
 NYS_DEC5 <- NYS_DEC3 |> as.data.frame() |> select(CATEGORY, FACILITY, ACRES, ID)
 Relate3DEC <- full_join(NYS_DEC5, Relate2DEC, by = join_by(ID == id.y), keep = TRUE)
 rm(RelateDEC, Relate2DEC)
 gc()
-```
-
-```{r}
-#| message: false 
-#| output: false 
 nparksDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(nparksDEC = n_distinct(id.y)) |>
   filter_out(is.na(id.x))
-```
-
-```{r}
-#| message: false 
-#| output: false 
 nnamesDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(number_of_names = n_distinct(FACILITY)) |>
   filter_out(is.na(id.x))
-
-```
-
-```{r}
-#| message: false 
-#| output: false 
 nacresDEC <- Relate3DEC |>
   group_by(id.x) |>
   summarise(available_acres = sum(ACRES, na.rm = TRUE)) |>
   filter_out(is.na(id.x))
-```
-
-```{r}
-#| message: false 
-#| output: false 
 N_NYS_DEC <- bind_cols(Pop_coords3, nparksDEC$id.x, nparksDEC$nparksDEC, nnamesDEC$number_of_names, nacresDEC$available_acres)
 names(N_NYS_DEC) <- c("ID","id.x", "nparksDEC", "nnamesDEC", "acresDEC", "geometry")
-```
-
-```{r}
-#| message: false 
-#| output: false
 nparksDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nparksDEC") |> mask(Pop_Rasterworld4)
 nnamesDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "nnamesDEC") |> mask(Pop_Rasterworld4)
 acresDEC_raster <- rasterize(N_NYS_DEC, Pop_Rasterworld4, fun = "median", field = "acresDEC") |> mask(Pop_Rasterworld4)
+```
 
+```{r}
 # combining the rasters
+#| label: Combining The Rasters 
+#| message: false
+#| output: false 
 
 combined_nlands <- sum(nparks_raster, nparksDEC_raster) |> mask(Pop_Rasterworld4)
 names(combined_nlands) <- "nparksCombined"
@@ -333,6 +304,7 @@ The population raster was first filtered for cells with population \>200 people 
 ```{r}
 #| message: false
 #| output: false 
+#| label: Determining Large Population Area Pixels 
 large_city_areas <- ifel(Pop_Rasterworld4 > 200, Pop_Rasterworld4, NA)
 metro_rasters <- mask(full_rasters, large_city_areas)
 NYS_Counties3 <- st_transform(NYS_Counties2, crs = "EPSG:4269")
@@ -387,11 +359,13 @@ ggplot()+
 
 This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population.
 
-Lastly, a "Metro Area" (large population area) column was added to the combined population rasters. Its values, which contain the large population area name when its raster equals the population raster allow for comparison plots (box plots) using only two columns (population area, attribute).
+Lastly, a Large Population Area column was added to the combined population rasters. Its values, which contain the large population area names when its raster equals the population raster, allowing for comparison plots (box plots) using only two columns (population area, attribute).
 
 ```{r}
+#| label: Pulling Information on Large Population Area to The Full Population Raster 
 #| message: false 
-# creates a new column "Metro_Area" within the data.frame to easily plot each large population area.
+#| output: false 
+# creates a new column "Large Population Area" within the data.frame to easily plot each large population area.
 full_rastersdfmetro <- full_rastersdf |> mutate(Large_Population_Area = case_when(Population_T == Population_BN ~ "6-Buffalo-Niagara",
                                                                  Population_T == Population_R ~ "5-Rochester",
                                                                  Population_T == Population_S ~ "4-Syracuse",
@@ -419,7 +393,7 @@ assigned_colors2 <- c("6-Buffalo-Niagara" = "blue",
                      "0-Rural_Area" = "black")
 ```
 
-With this, the project produces 60 raster layers for comparison with 33 used in the results.
+With this, the data is fully set up for plotting a variety of plots to explore relationships.
 
 # Results
 
@@ -445,6 +419,8 @@ ggplot(fullrasterswmetro)+
   labs(title = "Access to Number of Acres")+
   scale_fill_viridis_c(na.value= "transparent")
 ```
+
+These graphs detail an interesting relationship. While it was certain acreage would be concentrated in the Adirondack region due to the vast amounts of lands in Adirondack park, the areas with the highest access to different named places lie around Rome/Utica area. 
 
 ```{r}
 #| warning: false 
@@ -478,6 +454,9 @@ ggplot(full_rastersdfmetro2)+
   ylim(200,6000)
 ```
 
+These graphs detailing the distribution of diversity in the number of accessible acres within each large population area, as well as comparing the large population ages with other higher density pixels. The differences in range is in part due to which pixels were captured to represent each area (The capitol region will have higher range in values since its population pixels are more dispersed then Buffalo). However, it still successfully highlights where most of the population of these areas fell in accessibility. 
+
+
 ```{r}
 #| fig.align: center 
 #| fig.width: 10
@@ -501,6 +480,7 @@ ggplot(full_rastersdfmetro2)+
   xlab("Large Population Area")+
   ylab("Number of Acres")
 ```
+
 
 ```{r}
 #| fig.align: center 
@@ -527,17 +507,14 @@ ggplot(full_rastersdfmetro2)+
 ```
 
 
-
-
 # Conclusion
 
-The hypothesis that a vast majority of the population would have access to less parks proved to be false, there was a roughly even distribution of upstate population and combined number of state properties in range.
+The hypothesis that a vast majority of the population would have access to less parks proved to be false, there was a roughly even distribution (with some right skew) of upstate population and combined number of state properties in range.
 
 The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the attributes highlight the following.
 
-1)  Rochester and Syracuse were helped by diversity in name.
+1)  Rochester and Syracuse were helped in standing by diversity in name while the Capitol Region was propelled by acreage.
 
-
-(Main conclusions upon adjusting distance buffer)
+2) 
 
 Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraint.

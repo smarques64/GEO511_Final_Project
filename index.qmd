@@ -135,7 +135,7 @@ ggplot()+
 ```
 
 ```{r}
-#| label: Code 3
+#| label:
 #| message: false 
 ggplot()+
   geom_sf(data = NYS2$geometry, fill = "white")+

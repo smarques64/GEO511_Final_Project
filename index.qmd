@@ -52,11 +52,10 @@ Part 4) Creating plots for comparisons
 First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269). 
 
 ```{r}
-# loading necessary libraries 
 #| label: Importing + Setting Up Data for Relation
 #| message: false
 #| warning: false
-#| output: false 
+
 library(tigris)
 library(tidyterra)
 library(terra)
@@ -135,7 +134,6 @@ ggplot()+
 ```
 
 ```{r}
-#| label:
 #| message: false 
 ggplot()+
   geom_sf(data = NYS2$geometry, fill = "white")+
@@ -519,4 +517,4 @@ The metropolitan comparisons highlight interesting contrasts between placement f
 
 3) The North-Metro area while heavily boosted by NYS Parks in the downstate areas fell behind when integrating DEC Lands. 
 
-Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraint.
+Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraints.

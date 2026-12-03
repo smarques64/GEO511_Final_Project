@@ -9,6 +9,7 @@ format:
   html:
     code-fold: true
     df-print: kable 
+syntax-highlighting: default 
 ---
 
 # Introduction & Reasoning

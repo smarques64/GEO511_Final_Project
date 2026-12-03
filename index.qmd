@@ -2,7 +2,7 @@
 title: "Upstate NY Parks Project"
 author: Samuel Marques 
 subtitle: "Analyzing the distribution of population and access to Upstate NY State Parks and state owned environmental lands"
-theme: slate
+theme: cosmo
 date: today
 date-format: long
 format:
@@ -181,13 +181,16 @@ rm(Relate2)
 gc()
 nparks <- Relate3 |>
   group_by(id.x) |>
-  summarise(number_of_parks = n_distinct(id.y))
+  summarise(number_of_parks = n_distinct(id.y)) |>
+  filter_out(is.na(id.x))
 nnames <- Relate3 |>
   group_by(id.x) |>
-  summarise(number_of_names = n_distinct(Facility_Name))
+  summarise(number_of_names = n_distinct(Facility_Name)) |>
+  filter_out(is.na(id.x))
 acres <- Relate3 |>
   group_by(id.x) |>
-  summarise(available_acres = sum(Total_Acres, na.rm = TRUE))
+  summarise(available_acres = sum(Total_Acres, na.rm = TRUE)) |>
+  filter_out(is.na(id.x))
 N_NYS_Parks <- bind_cols(Pop_coords3, nparks$id.x, nparks$number_of_parks, nnames$number_of_names, acres$available_acres)
 names(N_NYS_Parks) <- c("ID","id.x", "nparks", "nnames", "acres", "geometry")
 ```
@@ -228,7 +231,8 @@ gc()
 #| output: false 
 nparksDEC <- Relate3DEC |>
   group_by(id.x) |>
-  summarise(nparksDEC = n_distinct(id.y))
+  summarise(nparksDEC = n_distinct(id.y)) |>
+  filter_out(is.na(id.x))
 ```
 
 ```{r}
@@ -236,7 +240,8 @@ nparksDEC <- Relate3DEC |>
 #| output: false 
 nnamesDEC <- Relate3DEC |>
   group_by(id.x) |>
-  summarise(number_of_names = n_distinct(FACILITY))
+  summarise(number_of_names = n_distinct(FACILITY)) |>
+  filter_out(is.na(id.x))
 
 ```
 
@@ -245,7 +250,8 @@ nnamesDEC <- Relate3DEC |>
 #| output: false 
 nacresDEC <- Relate3DEC |>
   group_by(id.x) |>
-  summarise(available_acres = sum(ACRES, na.rm = TRUE))
+  summarise(available_acres = sum(ACRES, na.rm = TRUE)) |>
+  filter_out(is.na(id.x))
 ```
 
 ```{r}
@@ -385,6 +391,14 @@ full_rastersdfmetro <- full_rastersdf |> mutate(Metro_Area = case_when(Populatio
                                                                  Population_T == Population_CR ~ "Capitol Region",
                                                                  Population_T == Population_NM ~ "North Metro",
                                                                  Population_T > 200 ~ "Other >200 Area"))
+
+assigned_colors <- c("Buffalo-Niagara" = "blue",
+                     "Rochester" = "green",
+                     "Syracuse" = "gold",
+                     "Capitol-Region" = "red",
+                     "North-Metro" = "purple",
+                     "Other_>_200_Area" = "black",
+                     "Rural_Area" = "black")
 ```
 
 With this, the project produces 60 raster layers for comparison with 33 used in the results.
@@ -421,9 +435,9 @@ ggplot(fullrasterswmetro)+
 #| warning: false
 #| message: false 
 # plots line graph (Population v. spatial features) with set color scale. 
-ggplot(full_rastersdfmetro2)+
-  geom_line(aes(full_rastersdfmetro2$Com_Lands_T, full_rastersdfmetro2$Population_T,
-                color = full_rastersdfmetro2$Large_Population_Area))+
+ggplot(full_rastersdfmetro)+
+  geom_line(aes(full_rastersdfmetro$Com_Lands_T, full_rastersdfmetro$Population_T,
+                color = Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Access to State-Owned Lands and Conservation Easements by Upstate Population")+
   xlab("Number of State-Owned Lands and Conservation Easements")+
@@ -435,9 +449,9 @@ ggplot(full_rastersdfmetro2)+
 #| warning: false 
 #| message: false 
 # Plots line graph (Population v. Names) with set color scale
-ggplot(full_rastersdfmetro2)+
-  geom_line(aes(full_rastersdfmetro2$Com_Names_T, full_rastersdfmetro2$Population_T,
-                color = full_rastersdfmetro2$Large_Population_Area))+
+ggplot(full_rastersdfmetro)+
+  geom_line(aes(full_rastersdfmetro$Com_Names_T, full_rastersdfmetro$Population_T,
+                color = Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Access to Number of Unique State-Owned Lands by Upstate Population")+
   xlab("Number Of Unique State Lands")+
@@ -449,9 +463,9 @@ ggplot(full_rastersdfmetro2)+
 #| warning: false 
 #| message: false 
 # Plots line graph (Population v. Acres) with set color scale 
-ggplot(full_rastersdfmetro2)+
-  geom_line(aes(full_rastersdfmetro2$Com_Acres_T, full_rastersdfmetro2$Population_T,
-                color = full_rastersdfmetro2$Large_Population_Area))+
+ggplot(full_rastersdfmetro)+
+  geom_line(aes(full_rastersdfmetro$Com_Acres_T, full_rastersdfmetro$Population_T,
+                color = Large_Population_Area))+
   scale_color_manual(values = assigned_colors)+
   labs(title = "Number of Accessible Acres by Upstate Population")+
   xlab("Number of Accessible Acres")+
@@ -469,7 +483,6 @@ The metropolitan comparisons highlight interesting contrasts between placement f
 
 1)  Rochester and Syracuse were helped by diversity in name
 
-etc., etc., etc.,
 
 (Main conclusions upon adjusting distance buffer)
 

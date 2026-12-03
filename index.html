@@ -80,10 +80,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-43e8877bf8b641334b5c8f99a1f7fcde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -189,14 +189,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="introduction-reasoning" class="level1">
 <h1>Introduction &amp; Reasoning</h1>
-<p>New York State (NYS) has a proud history of recreation and conservation, containing the largest number of state parks (not area) of any state in the United States (SOURCE). With this there are numerous environmental lands owned by the NYS Department of Environmental Conservation (NYS DEC) including State Forests, Wildlife Management Areas and all environmental land in the Adirondack and Catskill parks. Despite New Yorkers across the state paying for this land, there are obvious spatial discrepancies giving easier access to people living in certain areas of the state, allowing them more options for a day trip to hike or partake in other recreational activities.</p>
+<p>New York State (NYS) has a proud history of recreation and conservation, containing the one of the largest number of state parks of any state in the United States (Maphis, 2026). This is also not including numerous environmental lands for conservation and recreation owned by the NYS Department of Environmental Conservation (NYS DEC) including State Forests, Wildlife Management Areas and all environmental land in the Adirondack and Catskill parks. Despite New Yorkers across the state paying for this land, there are obvious spatial discrepancies giving easier access to people living in certain areas of the state, allowing them more options for a day trip to hike or partake in other recreational activities.</p>
 <p>However, what is not known is the exact degree of access different population centers have to these lands. For example, does Rochester or Buffalo have easier access? Or where does most of the Upstate NY population fall in terms of access? Through this research I plan to answer the following questions:</p>
-<p>1: Which large population clusters have the greatest day-access to NYS Parks or NYS DEC lands or both?</p>
+<p>1: Which large population clusters have the greatest day-access (~ 90 minute drive) to NYS Parks or NYS DEC lands or both?</p>
 <p>2: What is the general range of access across these population clusters?</p>
 <p>3: Where does most of upstate NY fall on a distribution of population and number of parks and DEC lands within range? (does the vast majority of the state have lesser access then most rural areas or somewhere in the middle?)</p>
 </section>
-<section id="method-overview-data-colleciton" class="level1">
-<h1>Method Overview &amp; Data Colleciton</h1>
+<section id="method-overview-data-collection" class="level1">
+<h1>Method Overview &amp; Data Collection</h1>
 <p>The data used in this project originates from the following sources</p>
 <ol type="1">
 <li><p>NASA Earthdata - 30 sec 2020 Population Estimate Raster</p></li>
@@ -207,8 +207,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="part-contents">Part Contents</h2>
 <p>The methodology detailing the use of this data will be broken into four distinct parts:</p>
 <p>Part 1) Importing and setting up the data.</p>
-<p>Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and acreage) within the specified range</p>
-<p>all acreage is counted of a polygon partially in range.</p>
+<p>Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and *acreage) within the specified range</p>
+<p>*all acreage is counted of a polygon partially in range.</p>
 <p>Part 3) Isolating pixels of higher populations within a large population area</p>
 <p>Part 4) Creating plots for comparisons</p>
 </section>
@@ -220,10 +220,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loading necessary libraries </span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| output: false </span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tigris)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: Importing + Setting Up Data for Relation</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| output: false </span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tigris)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stderr">
 <pre><code>To enable caching of data, set `options(tigris_use_cache = TRUE)`
@@ -413,29 +414,24 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Pop_Rasterworld4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> Pop_Rasterworld4)<span class="sc">+</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)<span class="sc">+</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Population Raster"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>Population raster</figcaption>
-</figure>
-</div>
-</div>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS2<span class="sc">$</span>geometry, <span class="at">fill =</span> <span class="st">"white"</span>)<span class="sc">+</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS_Parks2<span class="sc">$</span>geometry, <span class="at">fill =</span> <span class="st">"green"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS_Parks2<span class="sc">$</span>geometry, <span class="at">fill =</span> <span class="st">"green"</span>)<span class="sc">+</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"NYS Parks Property"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
+<div>
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>NYS Parks Property.</figcaption>
+<p><img src="index_files/figure-html/Code 3-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -445,19 +441,19 @@ Geodetic CRS:  WGS 84</code></pre>
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS2<span class="sc">$</span>geometry, <span class="at">fill =</span> <span class="st">"white"</span>)<span class="sc">+</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS_DEC2<span class="sc">$</span>geometry, <span class="at">fill =</span> <span class="st">"brown"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS_DEC2<span class="sc">$</span>geometry, <span class="at">fill =</span> <span class="st">"brown"</span>)<span class="sc">+</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"NYS DEC Owned Lands"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
+<div>
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>NYS DEC Owned Lands.</figcaption>
+<p><img src="index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 82.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 55mph).</p>
-<p>The relationships between buffer x and properties y1, y2, etc. were assessed including the number of spatial features, number of unique names and the combined total number of acres.</p>
+<p>From there, the population raster cells needed to be fed information regarding property spatial features within a specified range. This was done by converting the cells to points, applying an 67.5 mile buffer around them as the range (the distance driven in a straight line within 90 minutes at 45mph). 45mph was chosen to simulate connectivity constraints and slower speeds in denser areas.</p>
+<p>The relationships between buffer x and properties y1, y2, etc. were assessed including the number of unique names and the combined total number of acres.</p>
 <p>With this information, the points were converted back into raster layers, combined with the population raster into a multiraster.</p>
 <div class="cell">
 <details class="code-fold">
@@ -507,98 +503,65 @@ Geodetic CRS:  WGS 84</code></pre>
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>nparks_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_Parks, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"nparks"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>nnames_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_Parks, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"nnames"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>acres_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_Parks, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"acres"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>acres_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_Parks, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"acres"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>NYS_DEC3 <span class="ot">&lt;-</span> NYS_DEC2 <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="st">"ID"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2000</span>))</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>NYS_DEC4 <span class="ot">&lt;-</span> <span class="fu">vect</span>(NYS_DEC3)</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>RelateDEC <span class="ot">&lt;-</span> <span class="fu">relate</span>(Pop_coords5, NYS_DEC4, <span class="at">pairs =</span> <span class="cn">TRUE</span>, <span class="at">relation =</span> <span class="st">"intersects"</span>, <span class="at">na.rm =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>Relate2DEC <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(RelateDEC)</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>NYS_DEC5 <span class="ot">&lt;-</span> NYS_DEC3 <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span> <span class="fu">select</span>(CATEGORY, FACILITY, ACRES, ID)</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>Relate3DEC <span class="ot">&lt;-</span> <span class="fu">full_join</span>(NYS_DEC5, Relate2DEC, <span class="at">by =</span> <span class="fu">join_by</span>(ID <span class="sc">==</span> id.y), <span class="at">keep =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(RelateDEC, Relate2DEC)</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>nparksDEC <span class="ot">&lt;-</span> Relate3DEC <span class="sc">|&gt;</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id.x) <span class="sc">|&gt;</span></span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">nparksDEC =</span> <span class="fu">n_distinct</span>(id.y)) <span class="sc">|&gt;</span></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">is.na</span>(id.x))</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>nnamesDEC <span class="ot">&lt;-</span> Relate3DEC <span class="sc">|&gt;</span></span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id.x) <span class="sc">|&gt;</span></span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">number_of_names =</span> <span class="fu">n_distinct</span>(FACILITY)) <span class="sc">|&gt;</span></span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">is.na</span>(id.x))</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>nacresDEC <span class="ot">&lt;-</span> Relate3DEC <span class="sc">|&gt;</span></span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id.x) <span class="sc">|&gt;</span></span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">available_acres =</span> <span class="fu">sum</span>(ACRES, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">is.na</span>(id.x))</span>
+<span id="cb35-24"><a href="#cb35-24" aria-hidden="true" tabindex="-1"></a>N_NYS_DEC <span class="ot">&lt;-</span> <span class="fu">bind_cols</span>(Pop_coords3, nparksDEC<span class="sc">$</span>id.x, nparksDEC<span class="sc">$</span>nparksDEC, nnamesDEC<span class="sc">$</span>number_of_names, nacresDEC<span class="sc">$</span>available_acres)</span>
+<span id="cb35-25"><a href="#cb35-25" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(N_NYS_DEC) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ID"</span>,<span class="st">"id.x"</span>, <span class="st">"nparksDEC"</span>, <span class="st">"nnamesDEC"</span>, <span class="st">"acresDEC"</span>, <span class="st">"geometry"</span>)</span>
+<span id="cb35-26"><a href="#cb35-26" aria-hidden="true" tabindex="-1"></a>nparksDEC_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_DEC, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"nparksDEC"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
+<span id="cb35-27"><a href="#cb35-27" aria-hidden="true" tabindex="-1"></a>nnamesDEC_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_DEC, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"nnamesDEC"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
+<span id="cb35-28"><a href="#cb35-28" aria-hidden="true" tabindex="-1"></a>acresDEC_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_DEC, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"acresDEC"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>NYS_DEC3 <span class="ot">&lt;-</span> NYS_DEC2 <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="st">"ID"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2000</span>))</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>NYS_DEC4 <span class="ot">&lt;-</span> <span class="fu">vect</span>(NYS_DEC3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># combining the rasters</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: Combining The Rasters </span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| output: false </span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>combined_nlands <span class="ot">&lt;-</span> <span class="fu">sum</span>(nparks_raster, nparksDEC_raster) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(combined_nlands) <span class="ot">&lt;-</span> <span class="st">"nparksCombined"</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>combined_nnames <span class="ot">&lt;-</span> <span class="fu">sum</span>(nnames_raster, nnamesDEC_raster) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(combined_nnames) <span class="ot">&lt;-</span> <span class="st">"nnamesCombined"</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>combined_nacres <span class="ot">&lt;-</span> <span class="fu">sum</span>(acres_raster, acresDEC_raster) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(combined_nacres) <span class="ot">&lt;-</span> <span class="st">"nacresCombined"</span></span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>full_rasters <span class="ot">&lt;-</span> <span class="fu">c</span>(Pop_Rasterworld4,</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>                  nparks_raster,</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>                  nnames_raster,</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>                  acres_raster,</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>                  nparksDEC_raster,</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>                  nnamesDEC_raster,</span>
+<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a>                  acresDEC_raster,</span>
+<span id="cb36-20"><a href="#cb36-20" aria-hidden="true" tabindex="-1"></a>                  combined_nlands,</span>
+<span id="cb36-21"><a href="#cb36-21" aria-hidden="true" tabindex="-1"></a>                  combined_nnames,</span>
+<span id="cb36-22"><a href="#cb36-22" aria-hidden="true" tabindex="-1"></a>                  combined_nacres)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>RelateDEC <span class="ot">&lt;-</span> <span class="fu">relate</span>(Pop_coords5, NYS_DEC4, <span class="at">pairs =</span> <span class="cn">TRUE</span>, <span class="at">relation =</span> <span class="st">"intersects"</span>, <span class="at">na.rm =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>Relate2DEC <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(RelateDEC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>NYS_DEC5 <span class="ot">&lt;-</span> NYS_DEC3 <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span> <span class="fu">select</span>(CATEGORY, FACILITY, ACRES, ID)</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>Relate3DEC <span class="ot">&lt;-</span> <span class="fu">full_join</span>(NYS_DEC5, Relate2DEC, <span class="at">by =</span> <span class="fu">join_by</span>(ID <span class="sc">==</span> id.y), <span class="at">keep =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(RelateDEC, Relate2DEC)</span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>nparksDEC <span class="ot">&lt;-</span> Relate3DEC <span class="sc">|&gt;</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id.x) <span class="sc">|&gt;</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">nparksDEC =</span> <span class="fu">n_distinct</span>(id.y)) <span class="sc">|&gt;</span></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">is.na</span>(id.x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>nnamesDEC <span class="ot">&lt;-</span> Relate3DEC <span class="sc">|&gt;</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id.x) <span class="sc">|&gt;</span></span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">number_of_names =</span> <span class="fu">n_distinct</span>(FACILITY)) <span class="sc">|&gt;</span></span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">is.na</span>(id.x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>nacresDEC <span class="ot">&lt;-</span> Relate3DEC <span class="sc">|&gt;</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id.x) <span class="sc">|&gt;</span></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">available_acres =</span> <span class="fu">sum</span>(ACRES, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(<span class="fu">is.na</span>(id.x))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>N_NYS_DEC <span class="ot">&lt;-</span> <span class="fu">bind_cols</span>(Pop_coords3, nparksDEC<span class="sc">$</span>id.x, nparksDEC<span class="sc">$</span>nparksDEC, nnamesDEC<span class="sc">$</span>number_of_names, nacresDEC<span class="sc">$</span>available_acres)</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(N_NYS_DEC) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ID"</span>,<span class="st">"id.x"</span>, <span class="st">"nparksDEC"</span>, <span class="st">"nnamesDEC"</span>, <span class="st">"acresDEC"</span>, <span class="st">"geometry"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>nparksDEC_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_DEC, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"nparksDEC"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>nnamesDEC_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_DEC, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"nnamesDEC"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>acresDEC_raster <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(N_NYS_DEC, Pop_Rasterworld4, <span class="at">fun =</span> <span class="st">"median"</span>, <span class="at">field =</span> <span class="st">"acresDEC"</span>) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="co"># combining the rasters</span></span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>combined_nlands <span class="ot">&lt;-</span> <span class="fu">sum</span>(nparks_raster, nparksDEC_raster) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(combined_nlands) <span class="ot">&lt;-</span> <span class="st">"nparksCombined"</span></span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>combined_nnames <span class="ot">&lt;-</span> <span class="fu">sum</span>(nnames_raster, nnamesDEC_raster) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(combined_nnames) <span class="ot">&lt;-</span> <span class="st">"nnamesCombined"</span></span>
-<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>combined_nacres <span class="ot">&lt;-</span> <span class="fu">sum</span>(acres_raster, acresDEC_raster) <span class="sc">|&gt;</span> <span class="fu">mask</span>(Pop_Rasterworld4)</span>
-<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(combined_nacres) <span class="ot">&lt;-</span> <span class="st">"nacresCombined"</span></span>
-<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>full_rasters <span class="ot">&lt;-</span> <span class="fu">c</span>(Pop_Rasterworld4,</span>
-<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>                  nparks_raster,</span>
-<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>                  nnames_raster,</span>
-<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>                  acres_raster,</span>
-<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a>                  nparksDEC_raster,</span>
-<span id="cb43-19"><a href="#cb43-19" aria-hidden="true" tabindex="-1"></a>                  nnamesDEC_raster,</span>
-<span id="cb43-20"><a href="#cb43-20" aria-hidden="true" tabindex="-1"></a>                  acresDEC_raster,</span>
-<span id="cb43-21"><a href="#cb43-21" aria-hidden="true" tabindex="-1"></a>                  combined_nlands,</span>
-<span id="cb43-22"><a href="#cb43-22" aria-hidden="true" tabindex="-1"></a>                  combined_nnames,</span>
-<span id="cb43-23"><a href="#cb43-23" aria-hidden="true" tabindex="-1"></a>                  combined_nacres)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nparksDEC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(nparksDEC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="kable-table">
@@ -642,7 +605,7 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(N_NYS_DEC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(N_NYS_DEC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="kable-table">
@@ -714,15 +677,15 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nnames_raster)<span class="sc">+</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> nnames_raster)<span class="sc">+</span></span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Unique State Parks"</span>)<span class="sc">+</span></span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nnames_raster)<span class="sc">+</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> nnames_raster)<span class="sc">+</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Unique State Parks"</span>)<span class="sc">+</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -730,15 +693,15 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nnamesDEC_raster)<span class="sc">+</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> nnamesDEC_raster)<span class="sc">+</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Unique DEC Lands"</span>)<span class="sc">+</span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nnamesDEC_raster)<span class="sc">+</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> nnamesDEC_raster)<span class="sc">+</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Unique DEC Lands"</span>)<span class="sc">+</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -749,46 +712,46 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>large_city_areas <span class="ot">&lt;-</span> <span class="fu">ifel</span>(Pop_Rasterworld4 <span class="sc">&gt;</span> <span class="dv">200</span>, Pop_Rasterworld4, <span class="cn">NA</span>)</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>metro_rasters <span class="ot">&lt;-</span> <span class="fu">mask</span>(full_rasters, large_city_areas)</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>NYS_Counties3 <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(NYS_Counties2, <span class="at">crs =</span> <span class="st">"EPSG:4269"</span>)</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>Buffalo_Niagara <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, COUNTYFP <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"029"</span>, <span class="st">"063"</span>))</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>Rochester <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">==</span> <span class="st">"Monroe County"</span>)</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>Syracuse <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">==</span> <span class="st">"Onondaga County"</span>)</span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>Capital_Region <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Albany County"</span>, <span class="st">"Columbia County"</span>, <span class="st">"Rensselaer County"</span>, <span class="st">"Schenectady County"</span>, <span class="st">"Saratoga County"</span>))</span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>Northern_Metro <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Dutchess County"</span>, <span class="st">"Orange County"</span>, <span class="st">"Ulster County"</span>, <span class="st">"Putnam County"</span>))</span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>BN_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Buffalo_Niagara)</span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>R_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Rochester)</span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>S_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Syracuse)</span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>C_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Capital_Region)</span>
-<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>NM_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Northern_Metro)</span>
-<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a><span class="co"># combines all rasters into one multiraster layer, assigns each the correct name. </span></span>
-<span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>fullrasterswmetro <span class="ot">&lt;-</span> <span class="fu">c</span>(full_rasters, BN_mask, R_mask, S_mask, C_mask, NM_mask)</span>
-<span id="cb48-19"><a href="#cb48-19" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fullrasterswmetro) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Population_T"</span>, <span class="st">"NYS_Parks_T"</span>, <span class="st">"NYS_Names_T"</span>, <span class="st">"NYS_Acres_T"</span>, <span class="st">"DEC_Lands_T"</span>, <span class="st">"DEC_Names_T"</span>, <span class="st">"DEC_Acres_T"</span>, <span class="st">"Com_Lands_T"</span>, <span class="st">"Com_Names_T"</span>, <span class="st">"Com_Acres_T"</span>,</span>
-<span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_BN"</span>, <span class="st">"NYS_Parks_BN"</span>, <span class="st">"NYS_Names_BN"</span>, <span class="st">"NYS_Acres_BN"</span>, <span class="st">"DEC_Lands_BN"</span>, <span class="st">"DEC_Names_BN"</span>, <span class="st">"DEC_Acres_BN"</span>, <span class="st">"Com_Lands_BN"</span>, <span class="st">"Com_Names_BN"</span>,<span class="st">"Com_Acres_BN"</span>,</span>
-<span id="cb48-21"><a href="#cb48-21" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_R"</span>, <span class="st">"NYS_Parks_R"</span>, <span class="st">"NYS_Names_R"</span>, <span class="st">"NYS_Acres_R"</span>, <span class="st">"DEC_Lands_R"</span>, <span class="st">"DEC_Names_R"</span>, <span class="st">"DEC_Acres_R"</span>, <span class="st">"Com_Lands_R"</span>, <span class="st">"Com_Names_R"</span>, <span class="st">"Com_Acres_R"</span>,</span>
-<span id="cb48-22"><a href="#cb48-22" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_S"</span>, <span class="st">"NYS_Parks_S"</span>, <span class="st">"NYS_Names_S"</span>, <span class="st">"NYS_Acres_S"</span>, <span class="st">"DEC_Lands_S"</span>, <span class="st">"DEC_Names_S"</span>, <span class="st">"DEC_Acres_S"</span>, <span class="st">"Com_Lands_S"</span>, <span class="st">"Com_Names_S"</span>, <span class="st">"Com_Acres_S"</span>,</span>
-<span id="cb48-23"><a href="#cb48-23" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_CR"</span>, <span class="st">"NYS_Parks_CR"</span>, <span class="st">"NYS_Names_CR"</span>, <span class="st">"NYS_Acres_CR"</span>, <span class="st">"DEC_Lands_CR"</span>, <span class="st">"DEC_Names_CR"</span>, <span class="st">"DEC_Acres_CR"</span>, <span class="st">"Com_Lands_CR"</span>, <span class="st">"Com_Names_CR"</span>, <span class="st">"Com_Acres_CR"</span>,</span>
-<span id="cb48-24"><a href="#cb48-24" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_NM"</span>, <span class="st">"NYS_Parks_NM"</span>, <span class="st">"NYS_Names_NM"</span>, <span class="st">"NYS_Acres_NM"</span>, <span class="st">"DEC_Lands_NM"</span>, <span class="st">"DEC_Names_NM"</span>, <span class="st">"DEC_Acres_NM"</span>, <span class="st">"Com_Lands_NM"</span>, <span class="st">"Com_Names_NM"</span>, <span class="st">"Com_Acres_NM"</span>)</span>
-<span id="cb48-25"><a href="#cb48-25" aria-hidden="true" tabindex="-1"></a>full_rastersdf <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(fullrasterswmetro)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>large_city_areas <span class="ot">&lt;-</span> <span class="fu">ifel</span>(Pop_Rasterworld4 <span class="sc">&gt;</span> <span class="dv">200</span>, Pop_Rasterworld4, <span class="cn">NA</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>metro_rasters <span class="ot">&lt;-</span> <span class="fu">mask</span>(full_rasters, large_city_areas)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>NYS_Counties3 <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(NYS_Counties2, <span class="at">crs =</span> <span class="st">"EPSG:4269"</span>)</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>Buffalo_Niagara <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, COUNTYFP <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"029"</span>, <span class="st">"063"</span>))</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>Rochester <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">==</span> <span class="st">"Monroe County"</span>)</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>Syracuse <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">==</span> <span class="st">"Onondaga County"</span>)</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>Capital_Region <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Albany County"</span>, <span class="st">"Columbia County"</span>, <span class="st">"Rensselaer County"</span>, <span class="st">"Schenectady County"</span>, <span class="st">"Saratoga County"</span>))</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>Northern_Metro <span class="ot">&lt;-</span> <span class="fu">filter</span>(NYS_Counties3, NAMELSADCO <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Dutchess County"</span>, <span class="st">"Orange County"</span>, <span class="st">"Ulster County"</span>, <span class="st">"Putnam County"</span>))</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>BN_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Buffalo_Niagara)</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>R_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Rochester)</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>S_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Syracuse)</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>C_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Capital_Region)</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>NM_mask <span class="ot">&lt;-</span> <span class="fu">mask</span>(metro_rasters, Northern_Metro)</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a><span class="co"># combines all rasters into one multiraster layer, assigns each the correct name. </span></span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>fullrasterswmetro <span class="ot">&lt;-</span> <span class="fu">c</span>(full_rasters, BN_mask, R_mask, S_mask, C_mask, NM_mask)</span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(fullrasterswmetro) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Population_T"</span>, <span class="st">"NYS_Parks_T"</span>, <span class="st">"NYS_Names_T"</span>, <span class="st">"NYS_Acres_T"</span>, <span class="st">"DEC_Lands_T"</span>, <span class="st">"DEC_Names_T"</span>, <span class="st">"DEC_Acres_T"</span>, <span class="st">"Com_Lands_T"</span>, <span class="st">"Com_Names_T"</span>, <span class="st">"Com_Acres_T"</span>,</span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_BN"</span>, <span class="st">"NYS_Parks_BN"</span>, <span class="st">"NYS_Names_BN"</span>, <span class="st">"NYS_Acres_BN"</span>, <span class="st">"DEC_Lands_BN"</span>, <span class="st">"DEC_Names_BN"</span>, <span class="st">"DEC_Acres_BN"</span>, <span class="st">"Com_Lands_BN"</span>, <span class="st">"Com_Names_BN"</span>,<span class="st">"Com_Acres_BN"</span>,</span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_R"</span>, <span class="st">"NYS_Parks_R"</span>, <span class="st">"NYS_Names_R"</span>, <span class="st">"NYS_Acres_R"</span>, <span class="st">"DEC_Lands_R"</span>, <span class="st">"DEC_Names_R"</span>, <span class="st">"DEC_Acres_R"</span>, <span class="st">"Com_Lands_R"</span>, <span class="st">"Com_Names_R"</span>, <span class="st">"Com_Acres_R"</span>,</span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_S"</span>, <span class="st">"NYS_Parks_S"</span>, <span class="st">"NYS_Names_S"</span>, <span class="st">"NYS_Acres_S"</span>, <span class="st">"DEC_Lands_S"</span>, <span class="st">"DEC_Names_S"</span>, <span class="st">"DEC_Acres_S"</span>, <span class="st">"Com_Lands_S"</span>, <span class="st">"Com_Names_S"</span>, <span class="st">"Com_Acres_S"</span>,</span>
+<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_CR"</span>, <span class="st">"NYS_Parks_CR"</span>, <span class="st">"NYS_Names_CR"</span>, <span class="st">"NYS_Acres_CR"</span>, <span class="st">"DEC_Lands_CR"</span>, <span class="st">"DEC_Names_CR"</span>, <span class="st">"DEC_Acres_CR"</span>, <span class="st">"Com_Lands_CR"</span>, <span class="st">"Com_Names_CR"</span>, <span class="st">"Com_Acres_CR"</span>,</span>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Population_NM"</span>, <span class="st">"NYS_Parks_NM"</span>, <span class="st">"NYS_Names_NM"</span>, <span class="st">"NYS_Acres_NM"</span>, <span class="st">"DEC_Lands_NM"</span>, <span class="st">"DEC_Names_NM"</span>, <span class="st">"DEC_Acres_NM"</span>, <span class="st">"Com_Lands_NM"</span>, <span class="st">"Com_Names_NM"</span>, <span class="st">"Com_Acres_NM"</span>)</span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>full_rastersdf <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(fullrasterswmetro)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># displays cells with population &gt; 200</span></span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS2, <span class="at">fill =</span> <span class="st">"white"</span>)<span class="sc">+</span></span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> metro_rasters<span class="sc">$</span>nparksDEC_median, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)<span class="sc">+</span></span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># displays cells with population &gt; 200</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> NYS2, <span class="at">fill =</span> <span class="st">"white"</span>)<span class="sc">+</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> metro_rasters<span class="sc">$</span>nparksDEC_median, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)<span class="sc">+</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
 <figcaption>Cells with population estimate &gt; 200</figcaption>
 </figure>
 </div>
@@ -797,73 +760,73 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Displays population &gt; 200 cropped to Erie and Niagara Counties. </span></span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> BN_mask<span class="sc">$</span>nparksCombined)<span class="sc">+</span></span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> Buffalo_Niagara, <span class="at">fill =</span> <span class="cn">NA</span>)<span class="sc">+</span></span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="fl">79.2</span>, <span class="sc">-</span><span class="fl">78.2</span>)<span class="sc">+</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="fl">42.4</span>,<span class="fl">43.4</span>)<span class="sc">+</span></span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Displays population &gt; 200 cropped to Erie and Niagara Counties. </span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>()<span class="sc">+</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> BN_mask<span class="sc">$</span>nparksCombined)<span class="sc">+</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> Buffalo_Niagara, <span class="at">fill =</span> <span class="cn">NA</span>)<span class="sc">+</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="fl">79.2</span>, <span class="sc">-</span><span class="fl">78.2</span>)<span class="sc">+</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="fl">42.4</span>,<span class="fl">43.4</span>)<span class="sc">+</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
 <figcaption>Cells &gt;200 in Erie + Niagara Counties (Buffalo-Niagara large population area).</figcaption>
 </figure>
 </div>
 </div>
 </div>
 <p>This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population.</p>
-<p>Lastly, a “Metro Area” (large population area) column was added to the combined population rasters. Its values, which contain the large population area name when its raster equals the population raster allow for comparison plots (box plots) using only two columns (population area, attribute).</p>
+<p>Lastly, a Large Population Area column was added to the combined population rasters. Its values, which contain the large population area names when its raster equals the population raster, allowing for comparison plots (box plots) using only two columns (population area, attribute).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="co"># creates a new column "Metro_Area" within the data.frame to easily plot each large population area.</span></span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>full_rastersdfmetro <span class="ot">&lt;-</span> full_rastersdf <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Large_Population_Area =</span> <span class="fu">case_when</span>(Population_T <span class="sc">==</span> Population_BN <span class="sc">~</span> <span class="st">"6-Buffalo-Niagara"</span>,</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_R <span class="sc">~</span> <span class="st">"5-Rochester"</span>,</span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_S <span class="sc">~</span> <span class="st">"4-Syracuse"</span>,</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_CR <span class="sc">~</span> <span class="st">"3-Capitol-Region"</span>,</span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_NM <span class="sc">~</span> <span class="st">"2-North-Metro"</span>,</span>
-<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">&gt;</span> <span class="dv">200</span> <span class="sc">~</span> <span class="st">"1-Other_&gt;_200_Area"</span>,</span>
-<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">&lt;=</span> <span class="dv">200</span> <span class="sc">~</span> <span class="st">"0-Rural_Area"</span>))</span>
-<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>assigned_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"6-Buffalo-Niagara"</span> <span class="ot">=</span> <span class="st">"blue"</span>,</span>
-<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"5-Rochester"</span> <span class="ot">=</span> <span class="st">"green"</span>,</span>
-<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"4-Syracuse"</span> <span class="ot">=</span> <span class="st">"gold"</span>,</span>
-<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"3-Capitol-Region"</span> <span class="ot">=</span> <span class="st">"red"</span>,</span>
-<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"2-North-Metro"</span> <span class="ot">=</span> <span class="st">"purple"</span>,</span>
-<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"1-Other_&gt;_200_Area"</span> <span class="ot">=</span> <span class="st">"black"</span>,</span>
-<span id="cb51-16"><a href="#cb51-16" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"0-Rural_Area"</span> <span class="ot">=</span> <span class="st">"black"</span>)</span>
-<span id="cb51-17"><a href="#cb51-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-18"><a href="#cb51-18" aria-hidden="true" tabindex="-1"></a>full_rastersdfmetro2 <span class="ot">&lt;-</span> full_rastersdfmetro <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(Large_Population_Area <span class="sc">==</span> <span class="st">"0-Rural_Area"</span>)</span>
-<span id="cb51-19"><a href="#cb51-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-20"><a href="#cb51-20" aria-hidden="true" tabindex="-1"></a>assigned_colors2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"6-Buffalo-Niagara"</span> <span class="ot">=</span> <span class="st">"blue"</span>,</span>
-<span id="cb51-21"><a href="#cb51-21" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"5-Rochester"</span> <span class="ot">=</span> <span class="st">"green"</span>,</span>
-<span id="cb51-22"><a href="#cb51-22" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"4-Syracuse"</span> <span class="ot">=</span> <span class="st">"gold"</span>,</span>
-<span id="cb51-23"><a href="#cb51-23" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"3-Capitol-Region"</span> <span class="ot">=</span> <span class="st">"red"</span>,</span>
-<span id="cb51-24"><a href="#cb51-24" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"2-North-Metro"</span> <span class="ot">=</span> <span class="st">"purple"</span>,</span>
-<span id="cb51-25"><a href="#cb51-25" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"1-Other_&gt;_200_Area"</span> <span class="ot">=</span> <span class="st">"grey"</span>,</span>
-<span id="cb51-26"><a href="#cb51-26" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"0-Rural_Area"</span> <span class="ot">=</span> <span class="st">"black"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># creates a new column "Large Population Area" within the data.frame to easily plot each large population area.</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>full_rastersdfmetro <span class="ot">&lt;-</span> full_rastersdf <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Large_Population_Area =</span> <span class="fu">case_when</span>(Population_T <span class="sc">==</span> Population_BN <span class="sc">~</span> <span class="st">"6-Buffalo-Niagara"</span>,</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_R <span class="sc">~</span> <span class="st">"5-Rochester"</span>,</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_S <span class="sc">~</span> <span class="st">"4-Syracuse"</span>,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_CR <span class="sc">~</span> <span class="st">"3-Capitol-Region"</span>,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">==</span> Population_NM <span class="sc">~</span> <span class="st">"2-North-Metro"</span>,</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">&gt;</span> <span class="dv">200</span> <span class="sc">~</span> <span class="st">"1-Other_&gt;_200_Area"</span>,</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>                                                                 Population_T <span class="sc">&lt;=</span> <span class="dv">200</span> <span class="sc">~</span> <span class="st">"0-Rural_Area"</span>))</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>assigned_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"6-Buffalo-Niagara"</span> <span class="ot">=</span> <span class="st">"blue"</span>,</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"5-Rochester"</span> <span class="ot">=</span> <span class="st">"green"</span>,</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"4-Syracuse"</span> <span class="ot">=</span> <span class="st">"gold"</span>,</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"3-Capitol-Region"</span> <span class="ot">=</span> <span class="st">"red"</span>,</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"2-North-Metro"</span> <span class="ot">=</span> <span class="st">"purple"</span>,</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"1-Other_&gt;_200_Area"</span> <span class="ot">=</span> <span class="st">"black"</span>,</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"0-Rural_Area"</span> <span class="ot">=</span> <span class="st">"black"</span>)</span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>full_rastersdfmetro2 <span class="ot">&lt;-</span> full_rastersdfmetro <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(Large_Population_Area <span class="sc">==</span> <span class="st">"0-Rural_Area"</span>)</span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>assigned_colors2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"6-Buffalo-Niagara"</span> <span class="ot">=</span> <span class="st">"blue"</span>,</span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"5-Rochester"</span> <span class="ot">=</span> <span class="st">"green"</span>,</span>
+<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"4-Syracuse"</span> <span class="ot">=</span> <span class="st">"gold"</span>,</span>
+<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"3-Capitol-Region"</span> <span class="ot">=</span> <span class="st">"red"</span>,</span>
+<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"2-North-Metro"</span> <span class="ot">=</span> <span class="st">"purple"</span>,</span>
+<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"1-Other_&gt;_200_Area"</span> <span class="ot">=</span> <span class="st">"grey"</span>,</span>
+<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"0-Rural_Area"</span> <span class="ot">=</span> <span class="st">"black"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>With this, the project produces 60 raster layers for comparison with 33 used in the results.</p>
+<p>With this, the data is fully set up for plotting a variety of plots to explore relationships.</p>
 </section>
 <section id="results" class="level1">
 <h1>Results</h1>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="co"># draws the raster of number of unique names </span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(fullrasterswmetro)<span class="sc">+</span></span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> fullrasterswmetro<span class="sc">$</span>Com_Names_T)<span class="sc">+</span></span>
-<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Number of Unique State-Owned Lands (Names)"</span>)<span class="sc">+</span></span>
-<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># draws the raster of number of unique names </span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(fullrasterswmetro)<span class="sc">+</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> fullrasterswmetro<span class="sc">$</span>Com_Names_T)<span class="sc">+</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Number of Unique State-Owned Lands (Names)"</span>)<span class="sc">+</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value =</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -871,16 +834,38 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Draws the raster of combined number of acres </span></span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(fullrasterswmetro)<span class="sc">+</span></span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> fullrasterswmetro<span class="sc">$</span>Com_Acres_T)<span class="sc">+</span></span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Number of Acres"</span>)<span class="sc">+</span></span>
-<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value=</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Draws the raster of combined number of acres </span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(fullrasterswmetro)<span class="sc">+</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_spatraster</span>(<span class="at">data =</span> fullrasterswmetro<span class="sc">$</span>Com_Acres_T)<span class="sc">+</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Number of Acres"</span>)<span class="sc">+</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">na.value=</span> <span class="st">"transparent"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>These graphs detail an interesting relationship. While it was certain acreage would be concentrated in the Adirondack region due to the vast amounts of lands in Adirondack park, the areas with the highest access to different named places lie around Rome/Utica area.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plots line graph (Population v. Names) with set color scale</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(full_rastersdfmetro2<span class="sc">$</span>Com_Names_T, full_rastersdfmetro2<span class="sc">$</span>Population_T,</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> full_rastersdfmetro2<span class="sc">$</span>Large_Population_Area))<span class="sc">+</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> assigned_colors)<span class="sc">+</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Number of Unique State-Owned Lands by Upstate Population"</span>)<span class="sc">+</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Number Of Unique State Lands"</span>)<span class="sc">+</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Population"</span>)<span class="sc">+</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">200</span>,<span class="dv">6000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -888,20 +873,39 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plots line graph (Population v. Names) with set color scale</span></span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(full_rastersdfmetro2<span class="sc">$</span>Com_Names_T, full_rastersdfmetro2<span class="sc">$</span>Population_T,</span>
-<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> full_rastersdfmetro2<span class="sc">$</span>Large_Population_Area))<span class="sc">+</span></span>
-<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> assigned_colors)<span class="sc">+</span></span>
-<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Access to Number of Unique State-Owned Lands by Upstate Population"</span>)<span class="sc">+</span></span>
-<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Number Of Unique State Lands"</span>)<span class="sc">+</span></span>
-<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Population"</span>)<span class="sc">+</span></span>
-<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">200</span>,<span class="dv">6000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plots line graph (Population v. Acres) with set color scale </span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(full_rastersdfmetro2<span class="sc">$</span>Com_Acres_T, full_rastersdfmetro2<span class="sc">$</span>Population_T,</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> full_rastersdfmetro2<span class="sc">$</span>Large_Population_Area))<span class="sc">+</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> assigned_colors)<span class="sc">+</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Accessible Acres by Upstate Population"</span>)<span class="sc">+</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Number of Accessible Acres"</span>)<span class="sc">+</span></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Population"</span>)<span class="sc">+</span></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">200</span>,<span class="dv">6000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>These graphs detailing the distribution of diversity in the number of accessible acres within each large population area, as well as comparing the large population ages with other higher density pixels. The differences in range is in part due to which pixels were captured to represent each area (The capitol region will have higher range in values since its population pixels are more dispersed then Buffalo). However, it still successfully highlights where most of the population of these areas fell in accessibility.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, NYS_Names_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Unique State Parks Properties (Names) per Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of Unique State Parks Properties (Names)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -909,20 +913,17 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plots line graph (Population v. Acres) with set color scale </span></span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(full_rastersdfmetro2<span class="sc">$</span>Com_Acres_T, full_rastersdfmetro2<span class="sc">$</span>Population_T,</span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> full_rastersdfmetro2<span class="sc">$</span>Large_Population_Area))<span class="sc">+</span></span>
-<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> assigned_colors)<span class="sc">+</span></span>
-<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Accessible Acres by Upstate Population"</span>)<span class="sc">+</span></span>
-<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Number of Accessible Acres"</span>)<span class="sc">+</span></span>
-<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Population"</span>)<span class="sc">+</span></span>
-<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">200</span>,<span class="dv">6000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, NYS_Acres_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of State Parks Properties Acres per Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of Acres"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -930,17 +931,17 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, NYS_Names_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
-<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Unique State Parks Properties (Names) per Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of Unique State Parks Properties (Names)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, DEC_Names_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Unique DEC Lands per Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of DEC Lands"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -948,53 +949,17 @@ Geodetic CRS:  WGS 84</code></pre>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
-<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, NYS_Acres_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
-<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
-<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of State Parks Properties Acres per Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of Acres"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, DEC_Acres_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of DEC Lands Acres"</span>)<span class="sc">+</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of Acres"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, DEC_Names_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
-<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of Unique DEC Lands per Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of DEC Lands"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(full_rastersdfmetro2)<span class="sc">+</span></span>
-<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="fu">aes</span>(Large_Population_Area, DEC_Acres_T, <span class="at">fill =</span> Large_Population_Area), <span class="at">color =</span> <span class="st">"black"</span>)<span class="sc">+</span></span>
-<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> assigned_colors2)<span class="sc">+</span></span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Number of DEC Lands Acres"</span>)<span class="sc">+</span></span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Large Population Area"</span>)<span class="sc">+</span></span>
-<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Number of Acres"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="index_files/figure-html/unnamed-chunk-29-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
 </figure>
 </div>
 </div>
@@ -1002,12 +967,13 @@ Geodetic CRS:  WGS 84</code></pre>
 </section>
 <section id="conclusion" class="level1">
 <h1>Conclusion</h1>
-<p>The hypothesis that a vast majority of the population would have access to less parks proved to be false, there was a roughly even distribution of upstate population and combined number of state properties in range.</p>
+<p>The hypothesis that a vast majority of the population would have access to less parks proved to be false, there was a roughly even distribution (with some right skew) of upstate population and combined number of state properties in range.</p>
 <p>The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the attributes highlight the following.</p>
 <ol type="1">
-<li>Rochester and Syracuse were helped by diversity in name.</li>
+<li><p>Rochester and Syracuse were helped in standing by diversity in name while the Capitol Region was propelled by acreage.</p></li>
+<li><p>The Buffalo-Niagara Region had by far the lowest range of access values and consistently ranked behind all other large population areas (even in comparison to Rochester and Syracuse where population centers are very concentrated).</p></li>
+<li><p>The North-Metro area while heavily boosted by NYS Parks in the downstate areas fell behind when integrating DEC Lands.</p></li>
 </ol>
-<p>(Main conclusions upon adjusting distance buffer)</p>
 <p>Manipulating the distance buffer would likely change these conclusions and future work could include designing a distance equation to determine buffer size based on traffic, population density or road connectivity constraint.</p>
 
 

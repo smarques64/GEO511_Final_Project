@@ -11,7 +11,7 @@
     "href": "index.html#part-contents",
     "title": "Upstate NY Parks Project",
     "section": "Part Contents",
-    "text": "Part Contents\nThe methodology detailing the use of this data will be broken into four distinct parts:\nPart 1) Importing and setting up the data.\nPart 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and *acreage) within the specified range\n*all acreage is counted of a polygon partially in range.\nPart 3) Isolating pixels of higher populations within a large population area\nPart 4) Creating plots for comparisons"
+    "text": "Part Contents\nThe methodology detailing the use of this data will be broken into four distinct parts:\nPart 1) Importing and setting up the data.\nPart 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and *acreage) within the specified range.\n*all acreage is counted of a polygon partially in range.\nPart 3) Isolating pixels of higher populations within a large population area.\nPart 4) Creating plots for comparisons."
   },
   {
     "objectID": "data/Readme.html",

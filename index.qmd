@@ -26,13 +26,13 @@ However, what is not known is the exact degree of access different population ce
 
 # Method Overview & Data Collection
 
-The data used in this project originates from the following sources
+The data used in this project originates from the following sources:
 
-1)  NASA Earthdata - 30 sec 2020 Population Estimate Raster
+1)  NASA Earthdata - 30 sec 2020 Population Estimate Raster.
 
-2)  New York State GIS Clearinghouse - NYS Parks Property and Department of Environmental Conservation (DEC) Lands
+2)  New York State GIS Clearinghouse - NYS Parks Property and Department of Environmental Conservation (DEC) Lands.
 
-3)  US Census - NY County Subdivision and US States Shapefiles via TIGER
+3)  US Census - NY County Subdivision and US States Shapefiles via TIGER.
 
 ## Part Contents
 
@@ -40,13 +40,13 @@ The methodology detailing the use of this data will be broken into four distinct
 
 Part 1) Importing and setting up the data.
 
-Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and *acreage) within the specified range
+Part 2) Giving the population raster data information on NYS Parks and DEC lands (including polygons, distinct names and *acreage) within the specified range.
 
 *all acreage is counted of a polygon partially in range.
 
-Part 3) Isolating pixels of higher populations within a large population area
+Part 3) Isolating pixels of higher populations within a large population area.
 
-Part 4) Creating plots for comparisons
+Part 4) Creating plots for comparisons.
 
 # Methods
 

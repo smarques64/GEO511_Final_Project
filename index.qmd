@@ -30,7 +30,7 @@ The data used in this project originates from the following sources:
 
 1)  NASA Earthdata - 30 sec 2020 Population Estimate Raster.
 
-2)  New York State GIS Clearinghouse - NYS Parks Property and Department of Environmental Conservation (DEC) Lands.
+2)  New York State GIS Clearinghouse - NYS Parks Property and Department of Environmental Conservation (DEC) Lands Shapefiles.
 
 3)  US Census - NY County Subdivision and US States Shapefiles via TIGER.
 
@@ -50,7 +50,7 @@ Part 4) Creating plots for comparisons.
 
 # Methods
 
-First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefile and population raster was unified to NAD1983 (EPSG: 4269). 
+First, the population raster and property shape files (NYS Parks & DEC) were imported from their sources, quickly followed by the Tigris county subdivision and US states shapefiles through code. The two latter shape files were used to crop the population raster down to the included counties in Upstate NY. The coordinate reference system of both the property shapefiles and population raster was unified to NAD1983 (EPSG: 4269). 
 
 ```{r}
 #| label: Importing + Setting Up Data for Relation
@@ -137,8 +137,8 @@ Pop_Rasterworld4 <- crop(Pop_Rasterworld3, NYS_Counties2, mask = TRUE)
 
 # Makes NYS Parks/DEC Lands data sf objects, transforms their coordinate systems to match population raster. 
 
-NYS_Parks <- st_read(NYS_parks_data)
-NYS_DEC <- st_read(NYS_DEC_data)
+NYS_Parks <- st_read(NYS_parks_data, quiet = TRUE)
+NYS_DEC <- st_read(NYS_DEC_data, quiet = TRUE)
 NYS_Parks2 <- st_transform(NYS_Parks, "EPSG:4269")
 NYS_DEC2 <- st_transform(NYS_DEC, "EPSG:4269")
 ```
@@ -147,10 +147,10 @@ NYS_DEC2 <- st_transform(NYS_DEC, "EPSG:4269")
 #| message: false 
 #| output: false
 # plotting the cropped world population raster.  
-ggplot()+
+ggplot(Pop_Rasterworld4)+
   geom_spatraster(data = Pop_Rasterworld4)+
   scale_fill_viridis_c(na.value = "transparent")+
-  labs(title = "Population Raster")
+  labs(title = "Population Raster", subtitle = "value = population (people)")
 ```
 
 ```{r}
@@ -179,7 +179,7 @@ From there, the population raster cells needed to be fed information regarding p
 
 The relationships between buffer x and properties y1, y2, etc. were assessed including the number of unique names and the combined total number of acres.
 
-With this information, the points were converted back into raster layers, combined with the population raster into a multiraster.
+With this information, the points were converted back into raster layers for each relationship, combined with the population raster into a multiraster.
 
 ```{r}
 #| label: Creating Buffers 
@@ -333,7 +333,7 @@ head(N_NYS_DEC2)
 # plot of number of names for NY State Park properties. 
 ggplot(nnames_raster)+
   geom_spatraster(data = nnames_raster)+
-  labs(title = "Access to Unique State Parks (Unique Names)")+
+  labs(title = "Access to Unique State Parks (Unique Names)", subtitle = "value = number of unique state Parks in 67.5 miles")+
   scale_fill_viridis_c(na.value = "transparent")
 ```
 
@@ -344,14 +344,14 @@ ggplot(nnames_raster)+
 # plot of number of names for NYS DEC raster. 
 ggplot(nnamesDEC_raster)+
   geom_spatraster(data = nnamesDEC_raster)+
-  labs(title = "Access to Unique DEC Lands (Unique Names)")+
+  labs(title = "Access to Unique DEC Lands (Unique Names)", subtitle = "value = number of unique state DEC Lands in 67.5 miles")+
   scale_fill_viridis_c(na.value = "transparent")
 ```
 
 
-With the information in all population cells, the cells were then filtered to catch a majority of the population in urban and suburban areas of "large cities" or highly populated areas ("large population area").
+With the relationship information in the population cells, they were filtered to catch a majority of the population in urban and suburban areas of "large cities" or highly populated areas ("large population areas").
 
-These include: Buffalo-Niagara (Erie/Niagara Counties) Rochester (Monroe County) Syracuse (Onondaga County) Capitol Region (Albany, Saratoga, Rensselaer, Schenectady Counties) North Metro (Dutchess, Ulster, Putnam, Orange Counties).
+These include: Buffalo-Niagara (Erie/Niagara Counties), Rochester (Monroe County), Syracuse (Onondaga County), Capitol Region (Albany, Saratoga, Rensselaer, Schenectady Counties), and North NYC Metro ("North-Metro") (Dutchess, Ulster, Putnam, Orange Counties).
 
 The population raster was first filtered for cells with population \>200 people and then sub-filtered for each "large population area".
 
@@ -402,7 +402,7 @@ ggplot()+
   geom_sf(data = NYS2, fill = "white")+
   geom_spatraster(data = metro_rasters$nparksDEC_median, na.rm = TRUE)+
   scale_fill_viridis_c(na.value = "transparent")+
-  labs(title = "'Large Population Areas' in upstate")
+  labs(title = "'Large Population Areas' in upstate", subtitle = "value = population (people)")
 
   
 ```
@@ -418,11 +418,11 @@ ggplot()+
   xlim(-79.2, -78.2)+
   ylim(42.4,43.4)+
   scale_fill_viridis_c(na.value = "transparent")+
-  labs(title = "'Large Population Areas' in Buffalo/Niagara")
+  labs(title = "'Large Population Areas' in Buffalo/Niagara", subtitle = "value = combined number of spatial features in 67.5 miles")
   
 ```
 
-This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to small population.
+This method does leave in small villages outside the urban/suburban areas inside large population area counties (like Springville, NY in Buffalo-Niagara) but these would not affect the main distribution too much due to smaller population and cell count.
 
 Lastly, a Large Population Area column was added to the combined population rasters. Its values, which contain the large population area names when its raster equals the population raster, allowing for comparison plots (box plots) using only two columns (population area, attribute).
 
@@ -476,7 +476,7 @@ With this, the data is fully set up for plotting a variety of plots to explore r
 # draws the raster of number of unique names 
 ggplot(fullrasterswmetro)+
   geom_spatraster(data = fullrasterswmetro$Com_Names_T)+
-  labs(title = "Access to Number of Unique State-Owned Lands (Names)")+
+  labs(title = "Access to Number of Unique State-Owned Lands (Names)", subtitle = "value = number of unique combined Lands in 67.5 miles")+
   scale_fill_viridis_c(na.value = "transparent")
 ```
 
@@ -488,11 +488,11 @@ ggplot(fullrasterswmetro)+
 # Draws the raster of combined number of acres 
 ggplot(fullrasterswmetro)+
   geom_spatraster(data = fullrasterswmetro$Com_Acres_T)+
-  labs(title = "Access to Number of Acres")+
+  labs(title = "Access to Number of Acres", subtitle = "value = number of acres of the lands at least partially within 67.5 miles")+
   scale_fill_viridis_c(na.value= "transparent")
 ```
 
-These graphs detail an interesting relationship. While it was certain acreage would be concentrated in the Adirondack region due to the vast amounts of lands in Adirondack park, the areas with the highest access to different named places lie around Rome/Utica area. 
+These graphs detail an interesting relationship. While it was certain acreage would be concentrated in the Adirondack region due to the vast amounts of lands in Adirondack park, the areas with the highest access to different named places lie around the Rome/Utica area. 
 
 ```{r}
 #| warning: false 
@@ -528,7 +528,7 @@ ggplot(full_rastersdfmetro2)+
   ylim(200,6000)
 ```
 
-These graphs detailing the distribution of diversity in the number of accessible acres within each large population area, as well as comparing the large population ages with other higher density pixels. The differences in range is in part due to which pixels were captured to represent each area (The capitol region will have higher range in values since its population pixels are more dispersed then Buffalo). However, it still successfully highlights where most of the population of these areas fell in accessibility. 
+These graphs detail the distribution of in the number of accessible acres and unique names within each large population area, as well as comparing the large population areas with other higher populated areas in NYS. The differences in range is in part due to the amount of area captured to represent each large population area (The capitol region will have higher range in values since its population pixels are more dispersed then Buffalo). However, it still successfully highlights where most of the population of these areas fell in accessibility. 
 
 
 ```{r}
@@ -585,9 +585,9 @@ ggplot(full_rastersdfmetro2)+
 
 The hypothesis that a vast majority of the population would have access to less parks proved to be false, there was a roughly even distribution of upstate population and combined number of state properties in range.
 
-The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the attributes highlight the following.
+The metropolitan comparisons highlight interesting contrasts between placement for each variables. While it was relatively obvious for example that the Capitol Region and Syracuse would beat Buffalo and Rochester, the shifting positions across the variables highlight the following: 
 
-1) The Capitol Region had a disproportionately high range in acreage compared to the other areas but more closely mirrored the others in name diversity. 
+1) The Capitol Region had a disproportionately high range of values in acreage compared to the other areas but more closely mirrored the others in name diversity. 
 
 2) Syracuse was greatly helped by increase in names, while falling behind in acres.  
 

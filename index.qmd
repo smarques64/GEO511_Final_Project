@@ -528,7 +528,7 @@ ggplot(full_rastersdfmetro2)+
   ylim(200,6000)
 ```
 
-These graphs detail the distribution of in the number of accessible acres and unique names within each large population area, as well as comparing the large population areas with other higher populated areas in NYS. The differences in range is in part due to the amount of area captured to represent each large population area (The capitol region will have higher range in values since its population pixels are more dispersed then Buffalo). However, it still successfully highlights where most of the population of these areas fell in accessibility. 
+These graphs detail the distribution of the number of accessible acres and unique names within each large population area, as well as comparing the large population areas with other higher populated areas in NYS. The differences in range is in part due to the amount of area captured to represent each large population area (The capitol region will have higher range in values since its population pixels are more dispersed then Buffalo). However, it still successfully highlights where most of the population of these areas fell in accessibility. 
 
 
 ```{r}
